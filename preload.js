@@ -8,6 +8,10 @@ contextBridge.exposeInMainWorld('api', {
     saveFullLog: (content) => ipcRenderer.invoke('save-full-log', content),
     minimize: () => ipcRenderer.send('minimize-window'),
     resize: (w, h) => ipcRenderer.send('resize-window', w, h),
+    // [新增] 暴露用于控制鼠标穿透的 API
+    // ------------------- [修改开始] -------------------
+    setIgnoreMouseEvents: (ignore) => ipcRenderer.send('set-ignore-mouse-events', ignore),
+    // ------------------- [修改结束] -------------------
     // [新增] 监听文件外部变更
     onFileChanged: (callback) => ipcRenderer.on('file-changed', (_event, content) => callback(content))
 });

@@ -64,9 +64,7 @@ function saveWindowState(win) {
 }
 
 let mainWindow = null;
-// [新增] 文件监听器引用
 let fileWatcher = null;
-// [新增] 内部保存锁，防止死循环
 let isInternalSave = false;
 
 function createWindow() {
@@ -92,10 +90,9 @@ function createWindow() {
         }
     }
 
-    // [修改] 基础宽度设为 420 以适应阴影和 padding
     const win = new BrowserWindow({
-        width: 400,
-        height: 120, // 初始高度
+        width: 420, // 保持足够宽度以容纳阴影
+        height: 120, 
         x: initX,
         y: initY,
         type: 'toolbar',
@@ -106,7 +103,8 @@ function createWindow() {
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             nodeIntegration: false,
-            contextIsolation: true
+            contextIsolation: true,
+            backgroundThrottling: false // [新增] 防止后台运行时计时器变慢
         },
         alwaysOnTop: true,
         skipTaskbar: true
@@ -116,12 +114,9 @@ function createWindow() {
     win.loadFile('index.html');
     win.setMenu(null);
 
-    ipcMain.on('resize-window', (event, width, height) => {
-        const win = BrowserWindow.fromWebContents(event.sender);
-        if (win) {
-            win.setSize(parseInt(width), parseInt(height));
-        }
-    });
+    // [修改] 初始设置：忽略鼠标事件(穿透)，但开启转发(forward: true)
+    // 这样渲染进程仍然可以接收到 mousemove 事件来判断何时恢复捕获
+    win.setIgnoreMouseEvents(true, { forward: true });
 
     win.on('close', () => {
         saveWindowState(win);
@@ -150,6 +145,29 @@ app.on('window-all-closed', () => {
 });
 
 // --- IPC 处理程序 (API) ---
+
+// [修改] 核心修复：更严谨的鼠标穿透控制逻辑
+ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) {
+        // 当 ignore 为 true (穿透) 时，必须设置 forward: true，
+        // 否则渲染进程将彻底失去鼠标感知能力，导致无法自动恢复交互。
+        const forward = options && options.forward ? true : ignore;
+        win.setIgnoreMouseEvents(ignore, { forward: forward });
+    }
+});
+
+ipcMain.on('resize-window', (event, width, height) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) {
+        win.setSize(parseInt(width), parseInt(height));
+    }
+});
+
+ipcMain.on('minimize-window', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if(win) win.minimize();
+});
 
 function getTodayFilePath() {
     const dateStr = new Date().toISOString().split('T')[0];
@@ -276,7 +294,7 @@ ipcMain.handle('update-log-entry', async (event, startTimeStr, newLogLine) => {
         } else {
             // 如果没找到（可能是文件被手动修改了），尝试作为新行追加
             // 这里为了稳健，如果是在结束任务时没找到行，可以回退到 append
-             return await ipcMain.invoke('append-time-log', newLogLine); // 内部递归调用有点风险，但逻辑是通的
+            return await ipcMain.invoke('append-time-log', newLogLine); // 内部递归调用有点风险，但逻辑是通的
         }
     } catch (e) {
         console.error("Update log entry error:", e);
@@ -297,14 +315,4 @@ ipcMain.handle('save-full-log', async (event, newContent) => {
         isInternalSave = false;
         return false;
     }
-});
-
-ipcMain.on('minimize-window', (event) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    if(win) win.minimize();
-});
-
-ipcMain.on('resize-window', (event, width, height) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
-    if(win) win.setSize(width, height);
 });

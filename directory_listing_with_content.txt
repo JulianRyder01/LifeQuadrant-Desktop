@@ -162,10 +162,10 @@
 │   │         /* --- 全局变量与配色系统 --- */
 │   │         :root {
 │   │             /* 基础颜色变量 */
-│   │             --c-prod: #FF6B6B; 
-│   │             --c-recv: #4ECDC4; 
-│   │             --c-main: #45B7D1; 
-│   │             --c-cons: #95A5A6;
+│   │             --c-prod: #e74c3c; 
+│   │             --c-recv: #1abc9c; 
+│   │             --c-main: #3498db; 
+│   │             --c-cons: #95a5a6;
 │   │             
 │   │             /* 背景颜色配置 */
 │   │             --bg-r: 44; 
@@ -177,7 +177,7 @@
 │   │             --bg-solid: rgb(var(--bg-r), var(--bg-g), var(--bg-b));
 │   │ 
 │   │             --text-white: #FFFFFF;
-│   │             --shadow-color: rgba(0,0,0,0.4); /* 加深阴影使其更明显 */
+│   │             --shadow-color: rgba(0,0,0,0.2); 
 │   │             
 │   │             --glass-border: 1px solid rgba(255, 255, 255, 0.15);
 │   │             --glass-shine: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
@@ -188,13 +188,19 @@
 │   │             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 │   │             background-color: transparent; 
 │   │             height: 100vh; 
-│   │             overflow: hidden; /* 防止滚动条出现在 body */
+│   │             overflow: hidden; 
 │   │             user-select: none;
 │   │             color: var(--text-white);
 │   │             display: flex;
 │   │             justify-content: center;
 │   │             align-items: flex-start;
 │   │         }
+│   │ 
+│   │         /* 滚动条美化 */
+│   │         ::-webkit-scrollbar { width: 4px; height: 4px; }
+│   │         ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+│   │         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+│   │         ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.4); }
 │   │ 
 │   │         #app-container {
 │   │             width: 100%;
@@ -205,9 +211,14 @@
 │   │             position: relative;
 │   │             padding: 20px; 
 │   │             box-sizing: border-box;
+│   │             pointer-events: none;
 │   │         }
 │   │ 
-│   │         /* --- 1. 静默胶囊 (UX优化：拖拽与样式) --- */
+│   │         .interactive-zone {
+│   │             pointer-events: auto; 
+│   │         }
+│   │ 
+│   │         /* --- 1. 静默胶囊 --- */
 │   │         #capsule {
 │   │             position: relative; 
 │   │             background-color: rgba(var(--bg-r), var(--bg-g), var(--bg-b), 0.9);
@@ -217,7 +228,6 @@
 │   │             padding: 8px 16px; 
 │   │             border-radius: 20px;
 │   │             display: flex; align-items: center; gap: 12px; font-size: 14px;
-│   │             /* [修改] 优化阴影范围 */
 │   │             box-shadow: 0 4px 15px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.1); 
 │   │             cursor: move; 
 │   │             z-index: 1000; 
@@ -225,38 +235,32 @@
 │   │             transition: all 0.2s ease;
 │   │             
 │   │             -webkit-app-region: drag; 
-│   │             /* [新增] 确保胶囊宽度适中 */
 │   │             min-width: 280px;
 │   │             justify-content: center;
+│   │             height: 40px; 
+│   │             box-sizing: border-box;
 │   │         }
 │   │         
 │   │         #capsule:hover { 
 │   │             background-color: rgba(var(--bg-r), var(--bg-g), var(--bg-b), 1);
-│   │             box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
-│   │             border-color: rgba(255,255,255,0.3);
 │   │             transform: translateY(-1px);
+│   │             box-shadow: 0 6px 20px rgba(0,0,0,0.6);
 │   │         }
 │   │ 
-│   │        
-│   │ 
-│   │         /* 默认情况下，胶囊内的所有直接子 div 都是装饰性的，不可点击，跟随拖拽 */
 │   │         #capsule > div, #capsule > span {
 │   │             -webkit-app-region: drag;
 │   │             pointer-events: none; 
 │   │         }
 │   │ 
-│   │         /* [修改] 胶囊内容区域允许交互以支持编辑 */
 │   │         #capsule-content-area {
 │   │             display: flex; 
 │   │             align-items: center; 
 │   │             gap: 8px;
-│   │             /* 强制关闭拖拽，开启点击 */
 │   │             -webkit-app-region: no-drag !important;
 │   │             pointer-events: auto !important;
 │   │             cursor: text;
 │   │         }
 │   │ 
-│   │         /* 2. 允许点击按钮 (增加 #capsule 前缀以提高优先级) */
 │   │         #capsule button, 
 │   │         #capsule .capsule-btn {
 │   │             -webkit-app-region: no-drag !important;
@@ -264,7 +268,6 @@
 │   │             cursor: pointer;
 │   │         }
 │   │ 
-│   │         /* 输入框默认样式 */
 │   │         #capsule-input {
 │   │             background: rgba(0,0,0,0.2);
 │   │             border: none;
@@ -276,10 +279,8 @@
 │   │             outline: none;
 │   │             width: 150px;
 │   │             display: none;
-│   │             /* 输入框必须可点击 */
 │   │             pointer-events: auto !important; 
 │   │             -webkit-app-region: no-drag !important;
-│   │             pointer-events: auto !important;
 │   │         }
 │   │         
 │   │         .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--c-cons); box-shadow: 0 0 8px currentColor; }
@@ -288,32 +289,42 @@
 │   │         /* --- 2. 菜单 --- */
 │   │         #quadrant-menu {
 │   │             position: absolute; 
-│   │             /* [修改] 调整位置以适应 padding */
 │   │             top: 70px; 
 │   │             width: 300px; height: 300px; 
 │   │             background: var(--bg-dynamic); 
 │   │             border-radius: 16px;
 │   │             display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-│   │             gap: 2px; opacity: 0; pointer-events: none;
-│   │             transform: scale(0.9); transition: all 0.2s ease-out;
+│   │             gap: 2px; 
+│   │             
+│   │             opacity: 0; 
+│   │             visibility: hidden; 
+│   │             transform: scale(0.9); 
+│   │             
+│   │             transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s;
 │   │             box-shadow: 0 15px 40px var(--shadow-color);
 │   │             z-index: 999;
 │   │             -webkit-app-region: no-drag;
 │   │             backdrop-filter: blur(10px);
 │   │             border: var(--glass-border);
-│   │             overflow: hidden; /* 防止子元素溢出圆角 */
+│   │             overflow: hidden; 
+│   │             pointer-events: none; 
 │   │         }
-│   │         #quadrant-menu.active { opacity: 1; pointer-events: auto; transform: scale(1); }
 │   │         
-│   │         .sector { display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; color: rgba(255,255,255,0.7); position: relative; transition: background 0.2s; }
+│   │         #quadrant-menu.active { 
+│   │             opacity: 1; 
+│   │             visibility: visible;
+│   │             pointer-events: auto; 
+│   │             transform: scale(1); 
+│   │         }
+│   │         
+│   │         .sector { display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; color: rgba(255,255,255,0.7); position: relative; transition: background 0.2s; pointer-events: auto; }
 │   │         .sector:hover { color: #fff; }
 │   │         
-│   │         .q1 { border-bottom: 1px solid rgba(255,255,255,0.1); } .q1:hover { background: rgba(255, 107, 107, 0.2); color: var(--c-prod); }
-│   │         .q2 { } .q2:hover { background: rgba(78, 205, 196, 0.2); color: var(--c-recv); }
-│   │         .q3 { border-right: 1px solid rgba(255,255,255,0.1); } .q3:hover { background: rgba(69, 183, 209, 0.2); color: var(--c-main); }
+│   │         .q1 { border-bottom: 1px solid rgba(255,255,255,0.1); } .q1:hover { background: rgba(231, 76, 60, 0.2); color: var(--c-prod); }
+│   │         .q2 { } .q2:hover { background: rgba(26, 188, 156, 0.2); color: var(--c-recv); }
+│   │         .q3 { border-right: 1px solid rgba(255,255,255,0.1); } .q3:hover { background: rgba(52, 152, 219, 0.2); color: var(--c-main); }
 │   │         .q4 { border-bottom: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1); } .q4:hover { background: rgba(149, 165, 166, 0.2); color: var(--c-cons); }
 │   │         
-│   │         /* [修改] 重新设计菜单备注输入框：HUD风格 */
 │   │         #menu-remark-container {
 │   │             position: absolute;
 │   │             top: 10px; left: 50%; 
@@ -343,22 +354,22 @@
 │   │ 
 │   │         .sub-menu { position: absolute; inset: 0; background: var(--bg-solid); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 1000; }
 │   │         .sub-menu.show { opacity: 1; pointer-events: auto; }
-│   │         .sub-item { display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+│   │         .sub-item { display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; pointer-events: auto; }
 │   │         .sub-item:hover { background: rgba(255,255,255,0.1); }
 │   │ 
 │   │         /* --- 3. 仪表盘 (Dashboard) --- */
 │   │         #dashboard {
 │   │             position: absolute; 
-│   │             top: 70px; /* 适应 padding */
-│   │             width: 340px; /* 稍微加宽 */
+│   │             top: 70px; 
+│   │             width: 360px; 
 │   │             background: var(--bg-dynamic); 
 │   │             border-radius: 12px; padding: 15px;
 │   │             box-shadow: 0 15px 40px var(--shadow-color); 
+│   │             
 │   │             display: none;
+│   │             
 │   │             flex-direction: column; gap: 10px; z-index: 998;
-│   │             /* [修改] 移除最大高度限制，依靠 JS 动态计算高度 */
-│   │             /* max-height: 500px; */ 
-│   │             overflow: hidden; /* 防止内部滚动条影响窗口高度计算 */
+│   │             overflow: hidden; 
 │   │             border: var(--glass-border);
 │   │             -webkit-app-region: no-drag;
 │   │             backdrop-filter: blur(10px);
@@ -366,14 +377,13 @@
 │   │         #dashboard.open { display: flex; }
 │   │         
 │   │         .panel-section { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; }
-│   │         .panel-title { font-size: 12px; font-weight: bold; color: rgba(255,255,255,0.6); margin-bottom: 8px; display: flex; justify-content: space-between; }
+│   │         .panel-title { font-size: 12px; font-weight: bold; color: rgba(255,255,255,0.6); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
 │   │         
-│   │         /* [修改] 统一列表样式 */
 │   │         .list-container {
 │   │             display: flex; flex-direction: column; gap: 6px;
 │   │         }
 │   │ 
-│   │         .todo-item { display: flex; gap: 6px; font-size: 13px; align-items: flex-start; min-height: 20px; line-height: 1.5; }
+│   │         .todo-item { display: flex; gap: 6px; font-size: 13px; align-items: flex-start; min-height: 20px; line-height: 1.5; pointer-events: auto; }
 │   │         .todo-item:hover .delete-btn { opacity: 1; }
 │   │ 
 │   │         .todo-checkbox { cursor: pointer; margin-top: 4px; accent-color: var(--c-recv); width: 14px; height: 14px; }
@@ -397,11 +407,113 @@
 │   │         }
 │   │         .delete-btn:hover { background: rgba(231, 76, 60, 0.2); border-radius: 4px; }
 │   │ 
-│   │         /* 停止按钮 */
+│   │         /* --- [修改] 横向时间轴样式 --- */
+│   │         #timeline-view {
+│   │             width: 100%;
+│   │             height: 300px;
+│   │             display: flex;
+│   │             flex-direction: column;
+│   │             background: rgba(0,0,0,0.3);
+│   │             border-radius: 6px;
+│   │             overflow-y: auto; /* 允许垂直滚动查看所有轨道 */
+│   │             overflow-x: hidden; /* 时间轴宽度适配容器，不产生容器级横向滚动条，内容靠缩放 */
+│   │             position: relative;
+│   │         }
+│   │ 
+│   │         /* 顶部时间刻度 */
+│   │         .timeline-header-row {
+│   │             height: 20px;
+│   │             width: 100%;
+│   │             position: sticky;
+│   │             top: 0;
+│   │             background: rgba(44, 62, 80, 0.95); /* 遮挡下方内容 */
+│   │             z-index: 100;
+│   │             border-bottom: 1px solid rgba(255,255,255,0.1);
+│   │             display: flex;
+│   │         }
+│   │         
+│   │         .header-spacer { width: 32px; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.1); }
+│   │         
+│   │         .header-time-area {
+│   │             flex: 1;
+│   │             position: relative;
+│   │             height: 100%;
+│   │         }
+│   │ 
+│   │         .header-time-label {
+│   │             position: absolute;
+│   │             top: 3px;
+│   │             font-size: 9px;
+│   │             color: rgba(255,255,255,0.4);
+│   │             transform: translateX(-50%); /* 居中对齐刻度 */
+│   │         }
+│   │ 
+│   │         /* 轨道行 */
+│   │         .timeline-row {
+│   │             display: flex;
+│   │             height: 28px;
+│   │             border-bottom: 1px solid rgba(255,255,255,0.05);
+│   │             width: 100%;
+│   │             box-sizing: border-box;
+│   │         }
+│   │ 
+│   │         .track-icon {
+│   │             width: 32px;
+│   │             flex-shrink: 0;
+│   │             display: flex;
+│   │             align-items: center;
+│   │             justify-content: center;
+│   │             font-size: 12px;
+│   │             border-right: 1px solid rgba(255,255,255,0.1);
+│   │             background: rgba(255,255,255,0.02);
+│   │             cursor: help;
+│   │         }
+│   │ 
+│   │         .track-lane {
+│   │             flex: 1;
+│   │             position: relative;
+│   │             height: 100%;
+│   │             /* 背景辅助线，可选 */
+│   │             background: repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(255,255,255,0.02) 50px);
+│   │         }
+│   │ 
+│   │         .time-block {
+│   │             position: absolute;
+│   │             top: 4px;
+│   │             bottom: 4px;
+│   │             border-radius: 3px;
+│   │             cursor: pointer;
+│   │             transition: all 0.2s;
+│   │             z-index: 10;
+│   │             min-width: 2px; /* 确保极短时间可见 */
+│   │             box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+│   │         }
+│   │         
+│   │         .time-block:hover {
+│   │             z-index: 20;
+│   │             filter: brightness(1.2);
+│   │             transform: scaleY(1.1);
+│   │         }
+│   │ 
+│   │         /* Tooltip */
+│   │         #tooltip {
+│   │             position: fixed;
+│   │             background: rgba(0,0,0,0.9);
+│   │             border: 1px solid rgba(255,255,255,0.2);
+│   │             color: white;
+│   │             padding: 4px 8px;
+│   │             border-radius: 4px;
+│   │             font-size: 11px;
+│   │             pointer-events: none;
+│   │             z-index: 9999;
+│   │             display: none;
+│   │             white-space: nowrap;
+│   │         }
+│   │ 
 │   │         #stop-btn {
 │   │             background: #e74c3c; border: none; color: white; padding: 4px 8px; 
 │   │             border-radius: 4px; cursor: pointer; font-size: 12px; margin-left: auto;
-│   │             -webkit-app-region: no-drag !important; /* 强制覆盖 */
+│   │             -webkit-app-region: no-drag !important;
 │   │             pointer-events: auto !important;
 │   │         }
 │   │         #stop-btn:hover { background: #c0392b; }
@@ -449,11 +561,10 @@
 │   │     
 │   │     <div id="app-container">
 │   │         
-│   │         <!-- 静默胶囊 -->
-│   │         <div id="capsule" title="按住空白处拖动窗口">
+│   │         <div id="capsule" class="interactive-zone" title="按住空白处拖动窗口">
+│   │              
 │   │             <div class="status-dot" id="capsule-dot"></div>
 │   │             
-│   │             <!-- [修改] 胶囊内容区域 -->
 │   │             <div id="capsule-content-area" title="点击编辑备注">
 │   │             <div id="capsule-text">未开始</div>
 │   │                 <input type="text" id="capsule-input" onblur="saveRemarkChange(this)" onkeydown="handleRemarkKeydown(event, this)">
@@ -469,37 +580,43 @@
 │   │         </div>
 │   │ 
 │   │         <!-- 仪表盘 -->
-│   │         <div id="dashboard">
+│   │         <div id="dashboard" class="interactive-zone">
 │   │             <div class="panel-section">
 │   │                 <div class="panel-title">
-│   │                     📝 今日事项 (Today)
+│   │                     📝 今日事项 Today
 │   │                 </div>
 │   │                 <div id="todo-list-container" class="list-container"></div>
 │   │             </div>
 │   │             
-│   │             <div class="panel-section">
-│   │                 <div class="panel-title">📊 时间日志 (Time Log)</div>
-│   │                 <div id="timeline-list-container" class="list-container"></div>
+│   │             <div class="panel-section" style="flex:1; display:flex; flex-direction:column; min-height: 320px;">
+│   │                 <div class="panel-title">
+│   │                     <!-- [修改] 标题更新 -->
+│   │                     📊 时间轴 Timeline
+│   │                     <span style="font-weight:normal; font-size:10px;">今日0时至现在 单位：小时</span>
+│   │                 </div>
+│   │                 <!-- 时间轴容器 -->
+│   │                 <div id="timeline-view">
+│   │                     <!-- JS 填充 -->
+│   │                 </div>
 │   │             </div>
 │   │             
 │   │             <div class="panel-section">
-│   │                 <div class="panel-title">✍️ 随手记 (Notes)</div>
+│   │                 <div class="panel-title">✍️ 随手记 Notes</div>
 │   │                 <div id="notes-list-container" class="list-container"></div>
 │   │             </div>
 │   │ 
 │   │             <div class="panel-section">
-│   │                 <div class="panel-title">🚀 明日计划 (Plan)</div>
+│   │                 <div class="panel-title">🚀 明日计划 Plan</div>
 │   │                 <div id="plan-list-container" class="list-container"></div>
 │   │             </div>
 │   │             
 │   │             <div style="text-align: right; font-size: 10px; color: #666; margin-top:5px; display: flex; justify-content: flex-end;">
-│   │                 <!-- [修改] 删除最小化按钮，只保留保存提示 -->
 │   │                 <span>数据已自动保存</span>
 │   │             </div>
 │   │         </div>
 │   │ 
 │   │         <!-- 设置面板 -->
-│   │         <div id="settings-panel">
+│   │         <div id="settings-panel" class="interactive-zone">
 │   │             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #444; padding-bottom:8px;">
 │   │                 <span style="font-weight:bold;">软件设置</span>
 │   │                 <span style="cursor:pointer;" onclick="toggleSettings()">✕</span>
@@ -520,9 +637,8 @@
 │   │             </div>
 │   │         </div>
 │   │ 
-│   │         <!-- 四象限菜单 (内容保持不变) -->
-│   │         <div id="quadrant-menu">
-│   │             <!-- [新增] 备注输入框 -->
+│   │         <!-- 四象限菜单 -->
+│   │         <div id="quadrant-menu" class="interactive-zone">
 │   │             <div id="menu-remark-container">
 │   │                 <input type="text" id="task-remark-input" placeholder="在此输入任务备注 (可选)...">
 │   │             </div>
@@ -565,6 +681,9 @@
 │   │             </div>
 │   │         </div>
 │   │     </div>
+│   │     
+│   │     <!-- 全局 Tooltip 元素 -->
+│   │     <div id="tooltip"></div>
 │   │ 
 │   │ <script>
 │   │     // --- 颜色与主题配置 ---
@@ -576,11 +695,33 @@
 │   │         { id: 'cons',    color: '127, 140, 141', name: '静默灰' }
 │   │     ];
 │   │ 
-│   │     const COLORS = { production: '#FF6B6B', recovery: '#4ECDC4', maintenance: '#45B7D1', consumption: '#95A5A6' };
+│   │     const MAIN_COLORS = { production: '#e74c3c', recovery: '#1abc9c', maintenance: '#3498db', consumption: '#95a5a6' };
 │   │     
-│   │     // --- 窗口尺寸常量 (W增加至420以容纳阴影) ---
-│   │     const BASE_WIDTH = 420;
-│   │     const PADDING_V = 40; // 容器上下的Padding预留
+│   │     const SUB_COLORS = {
+│   │         '工作': '#c0392b', '学习': '#e67e22', '创作': '#d35400', '规划': '#f39c12',
+│   │         '运动': '#2ecc71', '娱乐': '#16a085', '社交': '#1abc9c', '独思': '#27ae60',
+│   │         '睡眠': '#2c3e50', '饮食': '#2980b9', '洗漱': '#3498db', '养身': '#8e44ad',
+│   │         '通勤': '#7f8c8d', '家务': '#bdc3c7', '琐事': '#95a5a6', '沉溺': '#34495e'
+│   │     };
+│   │     
+│   │     const TRACK_MAP = {
+│   │         'production':  ['工作', '学习', '创作', '规划'],
+│   │         'recovery':    ['运动', '娱乐', '社交', '独思'],
+│   │         'maintenance': ['睡眠', '饮食', '洗漱', '养身'],
+│   │         'consumption': ['通勤', '家务', '琐事', '沉溺']
+│   │     };
+│   │     const FLAT_TRACK_INDEX = {};
+│   │     let trackCounter = 0;
+│   │     const ORDERED_CATS = ['production', 'recovery', 'maintenance', 'consumption'];
+│   │     ORDERED_CATS.forEach(cat => {
+│   │         TRACK_MAP[cat].forEach(sub => {
+│   │             FLAT_TRACK_INDEX[sub] = trackCounter++;
+│   │         });
+│   │     });
+│   │ 
+│   │     const BASE_WIDTH = 420; 
+│   │     const PADDING_V = 40; 
+│   │     const CAPSULE_HEIGHT = 80; 
 │   │ 
 │   │     // --- 状态 ---
 │   │     let state = {
@@ -595,37 +736,31 @@
 │   │ 
 │   │     // --- 初始化 ---
 │   │     window.onload = async () => {
-│   │         // 1. 加载配置 (增加容错)
 │   │         try {
 │   │         loadSettings();
 │   │         } catch(e) {
-│   │             console.error("Settings load error, resetting", e);
+│   │             console.error("Settings load error", e);
 │   │             localStorage.removeItem('lq-config');
 │   │         }
 │   │         
 │   │         initSettingsUI();
 │   │ 
-│   │         // 2. 读取本地日志
 │   │         await loadLogData();
 │   │         
-│   │         // 3. 恢复未停止的任务
 │   │         try {
 │   │         restoreTaskState();
 │   │         } catch(e) {
 │   │             console.error("Task restore error", e);
 │   │         }
 │   │ 
-│   │         // 4. 初始窗口模式
 │   │         if (!state.currentTask && !state.isDashboardOpen) {
-│   │             updateWindowSize(); // 初始胶囊大小
+│   │             updateWindowSize(); 
 │   │         }
 │   │ 
-│   │         // 5. 监听文件外部变更
 │   │         if (window.api) {
 │   │         window.api.onFileChanged((newContent) => {
 │   │             console.log("File changed externally, reloading...");
 │   │             state.fileContent = newContent;
-│   │             // 只有当 dashboard 打开时才实时渲染，避免影响胶囊状态
 │   │             if (state.isDashboardOpen) {
 │   │             parseAndRenderAll(newContent);
 │   │             }
@@ -633,39 +768,63 @@
 │   │         }
 │   │     };
 │   │ 
-│   │     // --- 窗口尺寸自适应逻辑 (Requirement 1) ---
+│   │     let lastInteractableState = null;
+│   │ 
+│   │     window.addEventListener('mousemove', (e) => {
+│   │         const elem = document.elementFromPoint(e.clientX, e.clientY);
+│   │         const isInteractable = elem && elem.closest('.interactive-zone');
+│   │         
+│   │         if (!!isInteractable !== lastInteractableState) {
+│   │             lastInteractableState = !!isInteractable;
+│   │             setWinInteractable(!!isInteractable);
+│   │         }
+│   │     });
+│   │ 
+│   │     function setWinInteractable(isInteractable) {
+│   │         if (window.api) {
+│   │             window.api.setIgnoreMouseEvents(!isInteractable);
+│   │         }
+│   │     }
+│   │ 
+│   │     // --- 窗口尺寸自适应逻辑 ---
 │   │     function updateWindowSize() {
-│   │         // 默认胶囊模式高度
-│   │         let targetH = 120; 
+│   │         let targetH = CAPSULE_HEIGHT; 
+│   │ 
+│   │         const menu = document.getElementById('quadrant-menu');
+│   │         const menuActive = menu.classList.contains('active');
 │   │ 
 │   │         if (state.isSettingsOpen) {
-│   │             // 设置菜单高度
-│   │             targetH = 420;
+│   │             targetH = 460;
 │   │         } else if (state.isDashboardOpen) {
-│   │             // 仪表盘动态高度：获取内容高度 + 额外缓冲
 │   │             const db = document.getElementById('dashboard');
-│   │             // 先设为显示以获取高度（如果是 display:none）
 │   │             const wasHidden = db.style.display === 'none';
 │   │             if (wasHidden) db.style.display = 'flex';
 │   │             
-│   │             // 计算高度：dashboard的scrollHeight + 容器padding + 上方胶囊的偏移
-│   │             targetH = db.scrollHeight + 80 + PADDING_V;
+│   │             let contentH = db.scrollHeight + 80 + PADDING_V;
+│   │             if (contentH > 1080) contentH = 1080; 
+│   │             targetH = contentH;
 │   │             
-│   │             if (wasHidden) db.style.display = 'none'; // 恢复状态
-│   │         } else if (document.getElementById('quadrant-menu').classList.contains('active')) {
-│   │             // 菜单模式高度
-│   │             targetH = 400;
+│   │             if (wasHidden) db.style.display = 'none'; 
+│   │         } else if (menuActive) {
+│   │             targetH = 400; 
 │   │         }
-│   │ 
-│   │         window.api.resize(BASE_WIDTH, targetH);
+│   │         
+│   │         if (!state.isSettingsOpen && !state.isDashboardOpen && !menuActive) {
+│   │             targetH = CAPSULE_HEIGHT;
+│   │         }
+│   │         
+│   │         if (window.api) {
+│   │             window.api.resize(BASE_WIDTH, targetH);
+│   │         }
 │   │     }
 │   │ 
 │   │     // --- 设置与主题逻辑 ---
 │   │     function initSettingsUI() {
+│   │         
 │   │         const container = document.getElementById('theme-container');
 │   │         if(!container) return;
 │   │         
-│   │         container.innerHTML = ""; // Clear existing to prevent duplicates
+│   │         container.innerHTML = ""; 
 │   │         THEMES.forEach(theme => {
 │   │             const btn = document.createElement('div');
 │   │             btn.className = 'theme-btn';
@@ -687,6 +846,7 @@
 │   │     }
 │   │ 
 │   │     function loadSettings() {
+│   │         
 │   │         const saved = localStorage.getItem('lq-config');
 │   │         if (saved) {
 │   │             state.themeConfig = JSON.parse(saved);
@@ -700,6 +860,7 @@
 │   │     }
 │   │ 
 │   │     function applyTheme(themeId, save = true) {
+│   │         
 │   │         const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
 │   │         const [r, g, b] = theme.color.split(',').map(c => c.trim());
 │   │         
@@ -720,6 +881,7 @@
 │   │     }
 │   │ 
 │   │     function applyOpacity(val, save = true) {
+│   │         
 │   │         document.documentElement.style.setProperty('--bg-opacity', val);
 │   │         document.getElementById('opacity-val').innerText = Math.round(val * 100) + "%";
 │   │         if (save) {
@@ -729,11 +891,12 @@
 │   │     }
 │   │ 
 │   │     function toggleSettings() {
+│   │         
 │   │         state.isSettingsOpen = !state.isSettingsOpen;
 │   │         const panel = document.getElementById('settings-panel');
 │   │         
 │   │         if (state.isSettingsOpen) {
-│   │             if (state.isDashboardOpen) toggleDashboard();
+│   │             if (state.isDashboardOpen) toggleDashboard(); 
 │   │             document.getElementById('quadrant-menu').classList.remove('active');
 │   │             
 │   │             panel.classList.add('open');
@@ -743,11 +906,9 @@
 │   │         updateWindowSize();
 │   │     }
 │   │ 
-│   │     // --- 读取、解析、渲染 (Fix Requirement 4) ---
+│   │     // --- 读取、解析、渲染 ---
 │   │ 
-│   │     // [重写] 基于固定标题索引的稳健解析器
 │   │     function parseAndRenderAll(content) {
-│   │         // 定义各部分标题
 │   │         const headers = {
 │   │             today: '## 📝 今日事项',
 │   │             log:   '## 📊 时间日志',
@@ -755,14 +916,12 @@
 │   │             plan:  '## 🚀 明日计划'
 │   │         };
 │   │ 
-│   │         // 辅助函数：提取两个标题之间的内容
 │   │         function extractSection(fullText, startHeader, nextHeaders) {
 │   │             const startIndex = fullText.indexOf(startHeader);
 │   │             if (startIndex === -1) return '';
 │   │ 
 │   │             const contentStart = startIndex + startHeader.length;
 │   │ 
-│   │             // 找到最近的下一个标题
 │   │             let minEndIndex = fullText.length;
 │   │             nextHeaders.forEach(h => {
 │   │                 const idx = fullText.indexOf(h, contentStart);
@@ -780,86 +939,199 @@
 │   │         const planText  = extractSection(content, headers.plan,  []); 
 │   │ 
 │   │         renderList('todo-list-container', todayText, true);
-│   │         renderReadOnlyList('timeline-list-container', logText);
+│   │         renderTimeline('timeline-view', logText);
 │   │         renderList('notes-list-container', notesText, false);
 │   │         renderList('plan-list-container', planText, false);
 │   │     }
 │   │ 
+│   │     // [修改] 渲染横向时间轴，跨度为 00:00 -> Now
+│   │     function renderTimeline(containerId, logText) {
+│   │         const container = document.getElementById(containerId);
+│   │         container.innerHTML = '';
+│   │ 
+│   │         // 1. 计算时间范围：0点到当前时间 (秒)
+│   │         const now = new Date();
+│   │         const currentSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+│   │         // 至少显示1小时，避免除以0或过窄
+│   │         const totalSecondsScope = Math.max(currentSeconds, 3600);
+│   │ 
+│   │         // 2. 创建头部 (时间刻度)
+│   │         const headerRow = document.createElement('div');
+│   │         headerRow.className = 'timeline-header-row';
+│   │         
+│   │         // 左侧占位符（对应轨道图标宽度）
+│   │         const spacer = document.createElement('div');
+│   │         spacer.className = 'header-spacer';
+│   │         headerRow.appendChild(spacer);
+│   │ 
+│   │         // 时间刻度区
+│   │         const timeArea = document.createElement('div');
+│   │         timeArea.className = 'header-time-area';
+│   │         
+│   │         // 每小时生成一个刻度，直到当前小时
+│   │         const currentHour = now.getHours();
+│   │         for (let h = 0; h <= currentHour; h++) {
+│   │             const label = document.createElement('div');
+│   │             label.className = 'header-time-label';
+│   │             label.innerText = h.toString().padStart(2, '0') + "";
+│   │             
+│   │             // 计算位置百分比
+│   │             const seconds = h * 3600;
+│   │             const pct = (seconds / totalSecondsScope) * 100;
+│   │             
+│   │             // 如果超出范围则不显示（防止 Now 刚好是整点导致溢出）
+│   │             if (pct <= 100) {
+│   │                 label.style.left = `${pct}%`;
+│   │                 timeArea.appendChild(label);
+│   │             }
+│   │         }
+│   │         headerRow.appendChild(timeArea);
+│   │         container.appendChild(headerRow);
+│   │ 
+│   │         // 3. 解析日志
+│   │         const lines = logText.split('\n');
+│   │         const tasks = [];
+│   │         const regex = /^\-\s*\[(\d{2}:\d{2}:\d{2})\s*-\s*(.*?)\]\s*\[(.*?)\]\s*\[(.*?)\/(.*?)\](?:\s*\|\s*(.*))?$/;
+│   │ 
+│   │         lines.forEach(line => {
+│   │             const match = line.trim().match(regex);
+│   │             if (match) {
+│   │                 let startTimeStr = match[1];
+│   │                 let endTimeStr = match[2];
+│   │                 let category = match[4];
+│   │                 let subCategory = match[5];
+│   │                 let remark = match[6] || '';
+│   │ 
+│   │                 if (endTimeStr.includes('...')) {
+│   │                     endTimeStr = now.toTimeString().split(' ')[0];
+│   │                 }
+│   │ 
+│   │                 const startSec = timeStrToSec(startTimeStr);
+│   │                 const endSec = timeStrToSec(endTimeStr);
+│   │                 const duration = endSec - startSec;
+│   │ 
+│   │                 if (duration > 0) {
+│   │                     tasks.push({
+│   │                         startSec, endSec, duration, category, subCategory, remark,
+│   │                         rawStart: startTimeStr, rawEnd: endTimeStr
+│   │                     });
+│   │                 }
+│   │             }
+│   │         });
+│   │ 
+│   │         // 4. 生成轨道
+│   │         const icons = {
+│   │             '工作':'💼','学习':'📚','创作':'🎨','规划':'🧭',
+│   │             '运动':'🏃','娱乐':'🎮','社交':'💬','独思':'🧘',
+│   │             '睡眠':'🌙','饮食':'🍔','洗漱':'🚿','养身':'💊',
+│   │             '通勤':'🚌','家务':'🧹','琐事':'🧾','沉溺':'🧟'
+│   │         };
+│   │ 
+│   │         // 按 FLAT_TRACK_INDEX 顺序遍历
+│   │         const sortedSubCats = Object.keys(FLAT_TRACK_INDEX).sort((a,b) => FLAT_TRACK_INDEX[a] - FLAT_TRACK_INDEX[b]);
+│   │ 
+│   │         sortedSubCats.forEach(sub => {
+│   │             const row = document.createElement('div');
+│   │             row.className = 'timeline-row';
+│   │ 
+│   │             // 左侧图标
+│   │             const iconDiv = document.createElement('div');
+│   │             iconDiv.className = 'track-icon';
+│   │             iconDiv.innerText = icons[sub] || sub[0];
+│   │             iconDiv.title = sub;
+│   │             row.appendChild(iconDiv);
+│   │ 
+│   │             // 右侧时间条
+│   │             const laneDiv = document.createElement('div');
+│   │             laneDiv.className = 'track-lane';
+│   │ 
+│   │             // 筛选属于该轨道的任务
+│   │             const rowTasks = tasks.filter(t => t.subCategory === sub);
+│   │             
+│   │             rowTasks.forEach(task => {
+│   │                 // [核心修改] 按照总范围计算百分比位置和宽度
+│   │                 // 确保单条任务宽度只占实际时长，不扩宽
+│   │                 const leftPct = (task.startSec / totalSecondsScope) * 100;
+│   │                 const widthPct = (task.duration / totalSecondsScope) * 100;
+│   │ 
+│   │                 const block = document.createElement('div');
+│   │                 block.className = 'time-block';
+│   │                 block.style.backgroundColor = SUB_COLORS[sub] || '#888';
+│   │                 
+│   │                 // 使用百分比定位
+│   │                 block.style.left = `${leftPct}%`;
+│   │                 block.style.width = `${widthPct}%`;
+│   │ 
+│   │                 // Tooltip
+│   │                 block.onmouseenter = (e) => showTooltip(e, `${task.rawStart} - ${task.rawEnd}\n[${task.category}/${task.subCategory}]\n${task.remark}`);
+│   │                 block.onmouseleave = hideTooltip;
+│   │ 
+│   │                 laneDiv.appendChild(block);
+│   │             });
+│   │ 
+│   │             row.appendChild(laneDiv);
+│   │             container.appendChild(row);
+│   │         });
+│   │ 
+│   │         // 滚动到底部（可选，如果需要看晚上的轨道）
+│   │         // container.scrollTop = 0; 
+│   │     }
+│   │ 
+│   │     function timeStrToSec(str) {
+│   │         const parts = str.split(':');
+│   │         return parseInt(parts[0])*3600 + parseInt(parts[1])*60 + parseInt(parts[2]||0);
+│   │     }
+│   │ 
+│   │     // Tooltip 逻辑
+│   │     const tooltip = document.getElementById('tooltip');
+│   │     function showTooltip(e, text) {
+│   │         tooltip.innerText = text;
+│   │         tooltip.style.display = 'block';
+│   │         tooltip.style.left = (e.clientX + 10) + 'px';
+│   │         tooltip.style.top = (e.clientY + 10) + 'px';
+│   │         
+│   │         if (e.clientX > window.innerWidth - 150) tooltip.style.left = (e.clientX - 160) + 'px';
+│   │     }
+│   │     function hideTooltip() {
+│   │         tooltip.style.display = 'none';
+│   │     }
+│   │ 
 │   │     async function loadLogData() {
+│   │         
 │   │         try {
 │   │             const content = await window.api.readLog();
 │   │             state.fileContent = content;
 │   │             parseAndRenderAll(content);
-│   │             // 数据加载完可能改变高度
 │   │             if (state.isDashboardOpen) updateWindowSize();
 │   │         } catch (e) {
 │   │             console.error("Failed to load log", e);
 │   │         }
 │   │     }
 │   │ 
-│   │     // 只读列表渲染（用于时间日志）
-│   │     function renderReadOnlyList(containerId, rawText) {
-│   │         const container = document.getElementById(containerId);
-│   │         container.innerHTML = '';
-│   │         const lines = rawText.split('\n');
-│   │         
-│   │         let hasContent = false;
-│   │         lines.forEach(line => {
-│   │             if (!line.trim() || !line.trim().startsWith('-')) return;
-│   │ 
-│   │             hasContent = true;
-│   │             const div = document.createElement('div');
-│   │             div.className = 'todo-item';
-│   │             
-│   │             let text = line.replace(/^- /, '').trim();
-│   │ 
-│   │             const bullet = document.createElement('span');
-│   │             bullet.className = 'bullet-point';
-│   │             bullet.innerText = "•";
-│   │             div.appendChild(bullet);
-│   │ 
-│   │             // 使用普通的 span，而不是可编辑的
-│   │             const span = document.createElement('span');
-│   │             span.className = 'list-input';
-│   │             span.innerText = text;
-│   │             
-│   │             div.appendChild(span);
-│   │             container.appendChild(div);
-│   │         });
-│   │ 
-│   │         if (!hasContent) {
-│   │             container.innerHTML = `<div class="todo-item" style="opacity: 0.5; font-style: italic; font-size:12px;">暂无记录</div>`;
-│   │         }
-│   │     }
-│   │ 
-│   │     // [修改] 统一的列表渲染函数：支持 Checkbox 模式和 Bullet 模式
 │   │     function renderList(containerId, rawText, isTodo) {
+│   │         
 │   │         const container = document.getElementById(containerId);
 │   │         container.innerHTML = '';
 │   │         const lines = rawText.split('\n');
 │   │ 
 │   │         lines.forEach(originalLine => {
 │   │             const line = originalLine.trim();
-│   │             if (line === '') return; // 跳过空行
+│   │             if (line === '') return; 
 │   │ 
 │   │             let textContent = '';
 │   │             let isChecked = false;
 │   │ 
-│   │             // 根据是否为 todo，用更严格的方式解析行
 │   │             if (isTodo) {
-│   │                 if (!line.startsWith('- [')) return; // 不是一个合法的 todo 项，跳过
+│   │                 if (!line.startsWith('- [')) return; 
 │   │                 isChecked = line.startsWith('- [x]');
-│   │                 // 剥离 markdown 符号，获取真实内容
 │   │                 textContent = line.replace(/^- \[[ x]\]\s*/, '');
 │   │             } else {
-│   │                 if (!line.startsWith('- ')) return; // 不是一个合法的列表项，跳过
+│   │                 if (!line.startsWith('- ')) return; 
 │   │                 textContent = line.replace(/^- \s*/, '');
 │   │             }
 │   │ 
-│   │             // 检查剥离后内容是否为空，如果是，则为占位符，不渲染
 │   │             if (textContent.trim() === '') return;
 │   │ 
-│   │             // --- 开始渲染 ---
 │   │             const div = document.createElement('div');
 │   │             div.className = 'todo-item';
 │   │ 
@@ -877,14 +1149,12 @@
 │   │                 div.appendChild(bullet);
 │   │             }
 │   │             
-│   │             // 内容输入框
 │   │             const span = document.createElement('span');
 │   │             span.className = 'list-input';
 │   │             span.contentEditable = true;
-│   │             span.innerText = textContent; // 使用剥离后的内容
+│   │             span.innerText = textContent; 
 │   │             span.onblur = saveAllData; 
 │   │ 
-│   │             // 按回车保存并失焦，避免产生换行
 │   │             span.onkeydown = (e) => {
 │   │                 if (e.key === 'Enter') {
 │   │                     e.preventDefault();
@@ -906,13 +1176,11 @@
 │   │             container.appendChild(div);
 │   │         });
 │   │ 
-│   │         // 添加按钮
 │   │         const addDiv = document.createElement('div');
 │   │         addDiv.className = 'todo-item';
 │   │         addDiv.style.opacity = '0.6';
 │   │         addDiv.innerHTML = `<span style="margin-left:20px; font-size:12px; cursor:text;">+ 点击添加...</span>`;
 │   │         addDiv.onclick = function() {
-│   │             // 转换为输入状态
 │   │             this.innerHTML = '';
 │   │             
 │   │             if (isTodo) {
@@ -935,7 +1203,7 @@
 │   │                 if(span.innerText.trim()) {
 │   │                     saveAllData();
 │   │                 }
-│   │                 loadLogData(); // 刷新以重置"添加"按钮
+│   │                 loadLogData(); 
 │   │             };
 │   │             span.onkeydown = (e) => {
 │   │                 if (e.key === 'Enter') {
@@ -953,17 +1221,16 @@
 │   │             this.appendChild(delBtn);
 │   │ 
 │   │             span.focus();
-│   │             this.onclick = null; // 移除点击事件，变成普通项
+│   │             this.onclick = null; 
 │   │         };
 │   │         container.appendChild(addDiv);
 │   │     }
 │   │ 
-│   │     // [修改] 提取列表数据的辅助函数
 │   │     function getListContent(containerId, isTodo) {
+│   │         
 │   │         const container = document.getElementById(containerId);
 │   │         const items = [];
 │   │         for (let div of container.children) {
-│   │             // 忽略 "点击添加" 的占位行
 │   │             if (div.innerText.includes("+ 点击添加")) continue;
 │   │ 
 │   │             const span = div.querySelector('.list-input');
@@ -982,23 +1249,19 @@
 │   │     }
 │   │ 
 │   │     async function saveAllData() {
-│   │         // 1. 从 UI 获取所有可编辑部分的内容，并转换为字符串。
+│   │         
 │   │         const todoStr = getListContent('todo-list-container', true).join('\n');
 │   │         const notesStr = getListContent('notes-list-container', false).join('\n');
 │   │         const planStr = getListContent('plan-list-container', false).join('\n');
 │   │ 
-│   │         // 2. 从内存中的 `state.fileContent` 提取文件头和不可编辑的“时间日志”部分。
-│   │         //    这样做可以确保我们不会丢失任何非UI管理的数据。
 │   │         const h1Match = state.fileContent.match(/^# .*/m);
 │   │         const title = h1Match ? h1Match[0] : `# ${new Date().toISOString().split('T')[0]} 每日总结与明日计划`;
 │   │         
-│   │         // 提取现有的时间日志部分（不做修改）
 │   │         const headers = { log: '## 📊 时间日志', notes: '## ✍️ 随手记' };
 │   │         let timelineContent = '## 📊 时间日志';
 │   │         
 │   │         const startIdx = state.fileContent.indexOf(headers.log);
 │   │         if (startIdx !== -1) {
-│   │             // 找到日志部分的结尾（通常是随手记的开头，或者是文件末尾）
 │   │             let endIdx = state.fileContent.indexOf(headers.notes);
 │   │             if (endIdx === -1) endIdx = state.fileContent.indexOf('## 🚀 明日计划');
 │   │             if (endIdx === -1) endIdx = state.fileContent.length;
@@ -1008,7 +1271,6 @@
 │   │ 
 │   │         const newContentParts = [
 │   │             title.trim(),
-│   │             // 如果某部分为空，只保留标题，否则保留标题和内容
 │   │             `## 📝 今日事项\n\n${todoStr || ''}`.trim(),
 │   │             timelineContent,
 │   │             `## ✍️ 随手记\n\n${notesStr || '- '}`.trim(), 
@@ -1017,17 +1279,14 @@
 │   │         
 │   │         const newContent = newContentParts.join('\n\n') + '\n';
 │   │ 
-│   │         // 5. 更新状态并调用后端API保存完整的文件内容。
 │   │         state.fileContent = newContent;
 │   │         await window.api.saveFullLog(state.fileContent);
 │   │         
-│   │         // 如果高度发生变化（例如添加了多行），重新适应窗口
 │   │         if (state.isDashboardOpen) setTimeout(updateWindowSize, 100);
 │   │     }
 │   │ 
-│   │     // --- 任务计时逻辑 (含持久化) ---
-│   │     
 │   │     function restoreTaskState() {
+│   │         
 │   │         const saved = localStorage.getItem('currentTask');
 │   │         if (saved) {
 │   │             try {
@@ -1044,21 +1303,17 @@
 │   │         }
 │   │     }
 │   │ 
-│   │     // [新增] 生成日志行的辅助函数
 │   │     function generateLogLine(taskObj, isFinished, endTime = null) {
+│   │         
 │   │         const startT = new Date(taskObj.startTime).toTimeString().split(' ')[0];
 │   │         const catMap = { 'production': '生产', 'recovery': '恢复', 'maintenance': '维护', 'consumption': '消耗' };
 │   │         const categoryLabel = catMap[taskObj.category] || taskObj.category;
 │   │ 
-│   │         // 格式化备注： | 备注内容
 │   │         const remarkPart = taskObj.remark ? ` | ${taskObj.remark}` : ' | ';
 │   │ 
 │   │         if (!isFinished) {
-│   │             // 开始状态：结束时间和时长留空
-│   │             // 格式: - [Start - ...] [...] [Category/Name] | Remark
 │   │             return `- [${startT} - ...] [...] [${categoryLabel}/${taskObj.name}]${remarkPart}`;
 │   │         } else {
-│   │             // 结束状态：计算时长
 │   │             const now = endTime || Date.now();
 │   │             const durationMs = now - taskObj.startTime;
 │   │             const durationSec = Math.round(durationMs / 1000);
@@ -1067,19 +1322,17 @@
 │   │             let durationStr = durationSec + "s";
 │   │             if (durationSec > 60) durationStr = Math.floor(durationSec/60) + "m";
 │   │ 
-│   │             // 格式: - [Start - End] [Duration] [Category/Name] | Remark
 │   │             return `- [${startT} - ${endT}] [${durationStr}] [${categoryLabel}/${taskObj.name}]${remarkPart}`;
 │   │         }
 │   │     }
 │   │ 
 │   │     async function startTask(category, name, icon) {
+│   │         
 │   │         stopCurrentTask(); 
 │   │         
-│   │         // [新增] 读取备注 (Requirement 2)
 │   │         const remarkInput = document.getElementById('task-remark-input');
 │   │         const remark = remarkInput.value.trim();
 │   │         
-│   │         // 清空输入框
 │   │         remarkInput.value = "";
 │   │ 
 │   │         state.currentTask = {
@@ -1087,18 +1340,16 @@
 │   │             startTime: Date.now()
 │   │         };
 │   │ 
-│   │         // 1. 保存到 LocalStorage
 │   │         localStorage.setItem('currentTask', JSON.stringify(state.currentTask));
 │   │ 
-│   │         // 2. [新增] 立即写入文件 (Pending 状态)
 │   │         const logLine = generateLogLine(state.currentTask, false);
 │   │         await window.api.appendTimeLog(logLine);
 │   │         
-│   │         // 3. UI 更新
 │   │         updateCapsuleUI();
 │   │         
-│   │         document.getElementById('quadrant-menu').classList.remove('active');
-│   │         updateWindowSize(); // 切换回胶囊大小
+│   │         const menu = document.getElementById('quadrant-menu');
+│   │         menu.classList.remove('active');
+│   │         updateWindowSize(); 
 │   │         
 │   │         document.getElementById('stop-btn').style.display = 'block';
 │   │         
@@ -1106,19 +1357,17 @@
 │   │     }
 │   │ 
 │   │     async function stopCurrentTask() {
+│   │         
 │   │         if (!state.currentTask) return;
 │   │         
 │   │         clearInterval(timerInterval);
-│   │         const now = Date.now();
-│   │         const durationMs = now - state.currentTask.startTime;
-│   │         const durationSec = Math.round(durationMs / 1000);
 │   │         
-│   │         // [新增] 计算结束状态并更新文件中的那一行
 │   │         const logLine = generateLogLine(state.currentTask, true);
 │   │         const startT = new Date(state.currentTask.startTime).toTimeString().split(' ')[0];
 │   │ 
-│   │         // 调用更新接口，而不是追加
 │   │         await window.api.updateLogEntry(startT, logLine);
+│   │         
+│   │         if (state.isDashboardOpen) {
 │   │             await loadLogData(); 
 │   │         }
 │   │ 
@@ -1130,35 +1379,33 @@
 │   │         document.getElementById('capsule-timer').innerText = "00:00:00";
 │   │     }
 │   │ 
-│   │     // [新增] 处理备注键入
 │   │     function handleRemarkKeydown(event, input) {
+│   │         
 │   │         if (event.key === 'Enter') {
 │   │             event.preventDefault();
-│   │             input.blur(); // 触发 saveRemarkChange
+│   │             input.blur(); 
 │   │         }
 │   │     }
 │   │ 
-│   │     // [新增] 保存备注修改
 │   │     async function saveRemarkChange(inputEl) {
+│   │         
 │   │         if (!state.currentTask) return;
 │   │ 
 │   │         const newRemark = inputEl.value.trim();
 │   │         state.currentTask.remark = newRemark;
 │   │         localStorage.setItem('currentTask', JSON.stringify(state.currentTask));
 │   │ 
-│   │         // 切换回显示模式
 │   │         updateCapsuleUI();
 │   │ 
-│   │         // [重点] 立即更新文件中的记录，保持 Running 状态，只更新备注
 │   │         const logLine = generateLogLine(state.currentTask, false);
 │   │         const startT = new Date(state.currentTask.startTime).toTimeString().split(' ')[0];
 │   │         
 │   │         await window.api.updateLogEntry(startT, logLine);
-│   │         // 如果仪表盘打开，刷新它
 │   │         if (state.isDashboardOpen) loadLogData();
 │   │     }
 │   │ 
 │   │     function updateCapsuleUI() {
+│   │         
 │   │         const textDiv = document.getElementById('capsule-text');
 │   │         const inputDiv = document.getElementById('capsule-input');
 │   │         const contentArea = document.getElementById('capsule-content-area');
@@ -1174,16 +1421,14 @@
 │   │             
 │   │             textDiv.innerText = '未开始';
 │   │             
-│   │             // 移除交互
 │   │             contentArea.onclick = null;
 │   │             contentArea.style.cursor = 'default';
 │   │             return;
 │   │         }
-│   │         const color = COLORS[state.currentTask.category];
+│   │         const color = MAIN_COLORS[state.currentTask.category];
 │   │         document.getElementById('capsule-dot').style.backgroundColor = color;
 │   │         document.getElementById('capsule-dot').style.boxShadow = `0 0 8px ${color}`;
 │   │         
-│   │         // 显示逻辑：点击切换为输入框
 │   │         textDiv.style.display = 'block';
 │   │         inputDiv.style.display = 'none';
 │   │         editIcon.style.display = 'inline-block';
@@ -1194,7 +1439,6 @@
 │   │         }
 │   │         textDiv.innerText = displayStr;
 │   │ 
-│   │         // 设置交互：点击变为编辑模式
 │   │         contentArea.style.cursor = 'text';
 │   │         contentArea.onclick = function() {
 │   │             textDiv.style.display = 'none';
@@ -1202,12 +1446,12 @@
 │   │             inputDiv.style.display = 'block';
 │   │             inputDiv.value = state.currentTask.remark || "";
 │   │             inputDiv.focus();
-│   │             // 防止 input 点击触发父级
 │   │             inputDiv.onclick = (e) => e.stopPropagation();
 │   │         };
 │   │     }
 │   │ 
 │   │     function updateTimer() {
+│   │         
 │   │         if (!state.currentTask) return;
 │   │         const diff = Date.now() - state.currentTask.startTime;
 │   │         const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
@@ -1228,7 +1472,7 @@
 │   │     });
 │   │     
 │   │     menu.addEventListener('mouseleave', () => {
-│   │         // 如果焦点在输入框，不自动收起
+│   │         
 │   │         if (document.activeElement === document.getElementById('task-remark-input')) return;
 │   │ 
 │   │         menu.classList.remove('active');
@@ -1247,7 +1491,8 @@
 │   │         if (sub) sub.classList.add('show');
 │   │     }
 │   │ 
-│   │     function toggleDashboard() {
+│   │     async function toggleDashboard() {
+│   │         
 │   │         state.isDashboardOpen = !state.isDashboardOpen;
 │   │         const db = document.getElementById('dashboard');
 │   │         
@@ -1258,10 +1503,11 @@
 │   │             }
 │   │ 
 │   │             menu.classList.remove('active');
+│   │             
+│   │             await loadLogData(); 
+│   │             
 │   │             db.classList.add('open');
-│   │             loadLogData(); 
-│   │             // 等待DOM渲染以计算正确高度
-│   │             setTimeout(updateWindowSize, 50); 
+│   │             updateWindowSize();
 │   │         } else {
 │   │             db.classList.remove('open');
 │   │             setTimeout(() => {
@@ -1342,9 +1588,7 @@
 │   │ }
 │   │ 
 │   │ let mainWindow = null;
-│   │ // [新增] 文件监听器引用
 │   │ let fileWatcher = null;
-│   │ // [新增] 内部保存锁，防止死循环
 │   │ let isInternalSave = false;
 │   │ 
 │   │ function createWindow() {
@@ -1370,10 +1614,9 @@
 │   │         }
 │   │     }
 │   │ 
-│   │     // [修改] 基础宽度设为 420 以适应阴影和 padding
 │   │     const win = new BrowserWindow({
-│   │         width: 400,
-│   │         height: 120, // 初始高度
+│   │         width: 420, // 保持足够宽度以容纳阴影
+│   │         height: 120, 
 │   │         x: initX,
 │   │         y: initY,
 │   │         type: 'toolbar',
@@ -1384,7 +1627,8 @@
 │   │         webPreferences: {
 │   │             preload: path.join(__dirname, 'preload.js'),
 │   │             nodeIntegration: false,
-│   │             contextIsolation: true
+│   │             contextIsolation: true,
+│   │             backgroundThrottling: false // [新增] 防止后台运行时计时器变慢
 │   │         },
 │   │         alwaysOnTop: true,
 │   │         skipTaskbar: true
@@ -1394,12 +1638,9 @@
 │   │     win.loadFile('index.html');
 │   │     win.setMenu(null);
 │   │ 
-│   │     ipcMain.on('resize-window', (event, width, height) => {
-│   │         const win = BrowserWindow.fromWebContents(event.sender);
-│   │         if (win) {
-│   │             win.setSize(parseInt(width), parseInt(height));
-│   │         }
-│   │     });
+│   │     // [修改] 初始设置：忽略鼠标事件(穿透)，但开启转发(forward: true)
+│   │     // 这样渲染进程仍然可以接收到 mousemove 事件来判断何时恢复捕获
+│   │     win.setIgnoreMouseEvents(true, { forward: true });
 │   │ 
 │   │     win.on('close', () => {
 │   │         saveWindowState(win);
@@ -1428,6 +1669,29 @@
 │   │ });
 │   │ 
 │   │ // --- IPC 处理程序 (API) ---
+│   │ 
+│   │ // [修改] 核心修复：更严谨的鼠标穿透控制逻辑
+│   │ ipcMain.on('set-ignore-mouse-events', (event, ignore, options) => {
+│   │     const win = BrowserWindow.fromWebContents(event.sender);
+│   │     if (win) {
+│   │         // 当 ignore 为 true (穿透) 时，必须设置 forward: true，
+│   │         // 否则渲染进程将彻底失去鼠标感知能力，导致无法自动恢复交互。
+│   │         const forward = options && options.forward ? true : ignore;
+│   │         win.setIgnoreMouseEvents(ignore, { forward: forward });
+│   │     }
+│   │ });
+│   │ 
+│   │ ipcMain.on('resize-window', (event, width, height) => {
+│   │     const win = BrowserWindow.fromWebContents(event.sender);
+│   │     if (win) {
+│   │         win.setSize(parseInt(width), parseInt(height));
+│   │     }
+│   │ });
+│   │ 
+│   │ ipcMain.on('minimize-window', (event) => {
+│   │     const win = BrowserWindow.fromWebContents(event.sender);
+│   │     if(win) win.minimize();
+│   │ });
 │   │ 
 │   │ function getTodayFilePath() {
 │   │     const dateStr = new Date().toISOString().split('T')[0];
@@ -1554,7 +1818,7 @@
 │   │         } else {
 │   │             // 如果没找到（可能是文件被手动修改了），尝试作为新行追加
 │   │             // 这里为了稳健，如果是在结束任务时没找到行，可以回退到 append
-│   │              return await ipcMain.invoke('append-time-log', newLogLine); // 内部递归调用有点风险，但逻辑是通的
+│   │             return await ipcMain.invoke('append-time-log', newLogLine); // 内部递归调用有点风险，但逻辑是通的
 │   │         }
 │   │     } catch (e) {
 │   │         console.error("Update log entry error:", e);
@@ -1575,16 +1839,6 @@
 │   │         isInternalSave = false;
 │   │         return false;
 │   │     }
-│   │ });
-│   │ 
-│   │ ipcMain.on('minimize-window', (event) => {
-│   │     const win = BrowserWindow.fromWebContents(event.sender);
-│   │     if(win) win.minimize();
-│   │ });
-│   │ 
-│   │ ipcMain.on('resize-window', (event, width, height) => {
-│   │     const win = BrowserWindow.fromWebContents(event.sender);
-│   │     if(win) win.setSize(width, height);
 │   │ });
 │   └─ [文件内容结束] ──────────
 ├── package.json
@@ -1617,11 +1871,15 @@
 │   │     saveFullLog: (content) => ipcRenderer.invoke('save-full-log', content),
 │   │     minimize: () => ipcRenderer.send('minimize-window'),
 │   │     resize: (w, h) => ipcRenderer.send('resize-window', w, h),
+│   │     // [新增] 暴露用于控制鼠标穿透的 API
+│   │     // ------------------- [修改开始] -------------------
+│   │     setIgnoreMouseEvents: (ignore) => ipcRenderer.send('set-ignore-mouse-events', ignore),
+│   │     // ------------------- [修改结束] -------------------
 │   │     // [新增] 监听文件外部变更
 │   │     onFileChanged: (callback) => ipcRenderer.on('file-changed', (_event, content) => callback(content))
 │   │ });
 │   └─ [文件内容结束] ──────────
 └── window-state.json
     ┌─ [文件内容开始] ──────────
-    │ {"x":552,"y":77,"width":400,"height":120}
+    │ {"x":809,"y":48,"width":420,"height":1003}
     └─ [文件内容结束] ──────────
