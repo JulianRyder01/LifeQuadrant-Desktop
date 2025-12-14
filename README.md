@@ -1,8 +1,9 @@
+# 其实，人生可以被分为四个象限
+LifeQuadrant，以最小的心理启动成本，记录自己的生活。
+![alt text](image.png)
 ```mermaid
 quadrantChart
    title LifeQuadrant
-   x-axis Low Reach --> High Reach
-   y-axis Low Engagement --> High Engagement
    quadrant-1 "生产"
    quadrant-2 "消耗"
    quadrant-3 "维护"
@@ -22,9 +23,9 @@ quadrantChart
    "洗漱": [0.15, 0.15]
    "养身": [0.35, 0.15]
 
-   "运动": [0.85, 0.15]
-   "娱乐": [0.85, 0.15]
-   "社交": [0.15, 0.15]
-   "独思": [0.15, 0.15]
+   "运动": [0.65, 0.35]
+   "娱乐": [0.85, 0.35]
+   "社交": [0.65, 0.15]
+   "独思": [0.85, 0.15]
 
 ```
