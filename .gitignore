@@ -1,0 +1,5 @@
+node_modules
+DailyLog
+window-state.json
+package-lock.json
+.npmrc
