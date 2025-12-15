@@ -78,13 +78,26 @@
             cursor: move; 
             z-index: 1000; 
             border: var(--glass-border);
-            transition: all 0.2s ease;
+            
+            /* [修改] 视觉过渡动画 */
+            transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.2s, box-shadow 0.2s;
             
             -webkit-app-region: drag; 
-            min-width: 280px;
+            
+            /* [修改] 初始宽度较窄 */
+            width: 280px;
+            
             justify-content: center;
             height: 40px; 
             box-sizing: border-box;
+            overflow: hidden;
+        }
+        
+        /* [修改] 任务进行时的宽状态 */
+        #capsule.task-running {
+            width: 380px;
+            background-color: rgba(var(--bg-r), var(--bg-g), var(--bg-b), 1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
         }
         
         #capsule:hover { 
@@ -96,15 +109,24 @@
         #capsule > div, #capsule > span {
             -webkit-app-region: drag;
             pointer-events: none; 
+            white-space: nowrap; 
         }
 
         #capsule-content-area {
             display: flex; 
             align-items: center; 
             gap: 8px;
+            flex: 1;
+            overflow: hidden;
             -webkit-app-region: no-drag !important;
             pointer-events: auto !important;
             cursor: text;
+        }
+        
+        #capsule-text {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            max-width: 100%;
         }
 
         #capsule button, 
@@ -112,6 +134,7 @@
             -webkit-app-region: no-drag !important;
             pointer-events: auto !important;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         #capsule-input {
@@ -123,13 +146,13 @@
             font-size: 14px;
             padding: 2px 6px;
             outline: none;
-            width: 150px;
+            width: 100%;
             display: none;
             pointer-events: auto !important; 
             -webkit-app-region: no-drag !important;
         }
         
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--c-cons); box-shadow: 0 0 8px currentColor; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--c-cons); box-shadow: 0 0 8px currentColor; flex-shrink: 0; }
         .timer { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 60px; text-align: center; }
 
         /* --- 2. 菜单 --- */
@@ -361,8 +384,9 @@
             border-radius: 4px; cursor: pointer; font-size: 12px; margin-left: auto;
             -webkit-app-region: no-drag !important;
             pointer-events: auto !important;
+            transition: transform 0.2s;
         }
-        #stop-btn:hover { background: #c0392b; }
+        #stop-btn:hover { background: #c0392b; transform: scale(1.1); }
 
         /* --- 4. 底部工具栏 --- */
         .capsule-btn {
@@ -419,7 +443,7 @@
 
             <div class="timer" id="capsule-timer">00:00:00</div>
             
-            <button id="stop-btn" style="display:none;" onclick="stopCurrentTask()">⏹</button>
+            <button id="stop-btn" style="display:none;" onclick="handleStopClick()">⏹</button>
             
             <div class="capsule-btn" id="tool-btn" onclick="toggleDashboard()" title="显示/隐藏 仪表盘">📋</div>
             <div class="capsule-btn" id="setting-btn" onclick="toggleSettings()" title="设置">⚙️</div>
@@ -569,7 +593,7 @@
     const PADDING_V = 40; 
     const CAPSULE_HEIGHT = 80; 
 
-    // --- [修改] 定义标准 Header 结构，确保解析与写入一致 ---
+    // --- 定义标准 Header ---
     const HEADERS = {
         today: '## 📝 今日事项',
         log:   '## 📊 时间日志',
@@ -1181,24 +1205,36 @@
         }
     }
 
-    async function startTask(category, name, icon) {
+    async function startTask(category, name, icon, overrideParams = null) {
         
-        stopCurrentTask(); 
+        if (!overrideParams) {
+            await stopCurrentTask(); 
+        }
         
+        let remark = "";
+        let startTime = Date.now();
+        
+        if (overrideParams) {
+            remark = overrideParams.remark || "";
+            startTime = overrideParams.startTime || Date.now();
+        } else {
         const remarkInput = document.getElementById('task-remark-input');
-        const remark = remarkInput.value.trim();
-        
+            remark = remarkInput.value.trim();
         remarkInput.value = "";
+        }
 
         state.currentTask = {
             category, name, icon, remark,
-            startTime: Date.now()
+            startTime: startTime
         };
 
         localStorage.setItem('currentTask', JSON.stringify(state.currentTask));
 
         const logLine = generateLogLine(state.currentTask, false);
-        await window.api.appendTimeLog(logLine);
+        
+        // 确保写入正确的日期文件（主要是为了过夜启动新任务时）
+        const targetDateStr = new Date(startTime).toISOString().split('T')[0];
+        await window.api.appendTimeLog(logLine, targetDateStr);
         
         updateCapsuleUI();
         
@@ -1208,19 +1244,31 @@
         
         document.getElementById('stop-btn').style.display = 'block';
         
+        if (timerInterval) clearInterval(timerInterval);
         timerInterval = setInterval(updateTimer, 1000);
     }
 
-    async function stopCurrentTask() {
+    async function handleStopClick() {
+        await stopCurrentTask();
+    }
+
+    // [修改] 增加 forceEndTime 和 forceDateStr 以支持过夜分段
+    async function stopCurrentTask(forceEndTime = null, forceDateStr = null) {
         
         if (!state.currentTask) return;
         
         clearInterval(timerInterval);
         
-        const logLine = generateLogLine(state.currentTask, true);
+        const endTime = forceEndTime || Date.now();
+        
+        const logLine = generateLogLine(state.currentTask, true, endTime);
         const startT = new Date(state.currentTask.startTime).toTimeString().split(' ')[0];
 
-        await window.api.updateLogEntry(startT, logLine);
+        // 如果是过夜任务，state.currentTask.startTime 是昨天，forceDateStr 也是昨天
+        // 传入 targetDate 确保写入历史文件
+        const targetDate = forceDateStr || new Date(state.currentTask.startTime).toISOString().split('T')[0];
+        
+        await window.api.updateLogEntry(startT, logLine, targetDate);
         
         if (state.isDashboardOpen) {
             await loadLogData(); 
@@ -1255,7 +1303,8 @@
         const logLine = generateLogLine(state.currentTask, false);
         const startT = new Date(state.currentTask.startTime).toTimeString().split(' ')[0];
         
-        await window.api.updateLogEntry(startT, logLine);
+        const targetDate = new Date(state.currentTask.startTime).toISOString().split('T')[0];
+        await window.api.updateLogEntry(startT, logLine, targetDate);
         if (state.isDashboardOpen) loadLogData();
     }
 
@@ -1265,8 +1314,12 @@
         const inputDiv = document.getElementById('capsule-input');
         const contentArea = document.getElementById('capsule-content-area');
         const editIcon = document.getElementById('edit-icon');
+        const capsule = document.getElementById('capsule');
 
         if (!state.currentTask) {
+            // [新增] 状态类控制
+            capsule.classList.remove('task-running');
+            
             document.getElementById('capsule-dot').style.backgroundColor = '#95A5A6';
             document.getElementById('capsule-dot').style.boxShadow = '0 0 8px currentColor';
             
@@ -1280,6 +1333,9 @@
             contentArea.style.cursor = 'default';
             return;
         }
+        
+        capsule.classList.add('task-running');
+
         const color = MAIN_COLORS[state.currentTask.category];
         document.getElementById('capsule-dot').style.backgroundColor = color;
         document.getElementById('capsule-dot').style.boxShadow = `0 0 8px ${color}`;
@@ -1308,11 +1364,54 @@
     function updateTimer() {
         
         if (!state.currentTask) return;
+        
+        // [新增] 过夜检测
+        checkOvernightRollover();
+        
         const diff = Date.now() - state.currentTask.startTime;
         const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
         const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
         const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
         document.getElementById('capsule-timer').innerText = `${h}:${m}:${s}`;
+    }
+    
+    // [新增] 核心过夜检测逻辑
+    async function checkOvernightRollover() {
+        if (!state.currentTask) return;
+        
+        const now = new Date();
+        const startD = new Date(state.currentTask.startTime);
+        
+        // 如果当前日期(天) 不等于 任务开始日期(天)
+        if (now.getDate() !== startD.getDate()) {
+            console.log("Detect overnight task, splitting...");
+            
+            const oldTask = { ...state.currentTask };
+            const oldDateStr = startD.toISOString().split('T')[0];
+            
+            // 构造结束时间：昨日 23:59:59
+            const endOfYesterday = new Date(startD);
+            endOfYesterday.setHours(23, 59, 59, 999);
+            
+            // 停止当前任务 (写入昨日文件，后端现在会去 History 找)
+            await stopCurrentTask(endOfYesterday.getTime(), oldDateStr);
+            
+            // 构造新任务开始时间：今日 00:00:00
+            const startOfToday = new Date(now);
+            startOfToday.setHours(0, 0, 0, 0);
+            
+            let newRemark = oldTask.remark;
+            if (!newRemark.includes('(续)')) {
+                newRemark = newRemark ? `${newRemark} (续)` : '(续)';
+            }
+            
+            await startTask(oldTask.category, oldTask.name, oldTask.icon, {
+                startTime: startOfToday.getTime(),
+                remark: newRemark
+            });
+            
+            console.log("Overnight split complete.");
+        }
     }
 
     // --- UI 交互优化 ---

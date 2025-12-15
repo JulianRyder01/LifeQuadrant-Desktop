@@ -35,6 +35,7 @@ function saveConfig(config) {
 
 let appConfig = loadConfig();
 
+// 确保输出目录存在
 if (!fs.existsSync(appConfig.outputDirectory)) {
     try {
         fs.mkdirSync(appConfig.outputDirectory, { recursive: true });
@@ -133,6 +134,9 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+    // [新增] 启动时自动归档旧文件到 History
+    archiveOldFiles();
+    
     createWindow();
 
     app.on('activate', () => {
@@ -143,6 +147,81 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();
 });
+
+// --- 核心逻辑升级：路径解析与归档 ---
+
+// [新增] 自动将非今日的文件移动到 History 文件夹
+function archiveOldFiles() {
+    const outputDir = appConfig.outputDirectory;
+    const historyDir = path.join(outputDir, 'History');
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    try {
+        if (!fs.existsSync(outputDir)) return;
+        
+        // 确保 History 目录存在
+        if (!fs.existsSync(historyDir)) {
+            fs.mkdirSync(historyDir, { recursive: true });
+        }
+
+        const files = fs.readdirSync(outputDir);
+        files.forEach(file => {
+            // 简单判断是否是 YYYY-MM-DD.md 格式
+            if (/^\d{4}-\d{2}-\d{2}\.md$/.test(file)) {
+                const fileDateStr = file.replace('.md', '');
+                // 如果文件名日期不是今天，移入 History
+                if (fileDateStr !== todayStr) {
+                    const srcPath = path.join(outputDir, file);
+                    const destPath = path.join(historyDir, file);
+                    
+                    // 防止覆盖 History 里已有的同名文件 (理论上不应发生，除非手动干扰)
+                    if (!fs.existsSync(destPath)) {
+                        fs.renameSync(srcPath, destPath);
+                        console.log(`Archived old log: ${file} -> History/`);
+                    }
+                }
+            }
+        });
+    } catch (e) {
+        console.error("Auto archive failed:", e);
+    }
+}
+
+// [修改] 智能获取文件路径
+// 逻辑：如果是今天 -> 根目录
+//       如果是过去 -> 优先 History，其次根目录(防漏)，最后默认 History
+function getLogFilePath(targetDateStr = null) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const dateStr = targetDateStr || todayStr;
+    const filename = `${dateStr}.md`;
+
+    // 1. 如果是今天，始终操作根目录
+    if (dateStr === todayStr) {
+        return path.join(appConfig.outputDirectory, filename);
+    }
+
+    // 2. 如果是过去（例如处理过夜任务写入昨日文件）
+    const historyDir = path.join(appConfig.outputDirectory, 'History');
+    const historyPath = path.join(historyDir, filename);
+    const rootPath = path.join(appConfig.outputDirectory, filename);
+
+    // 策略 A: 优先去 History 找
+    if (fs.existsSync(historyPath)) {
+        return historyPath;
+    }
+
+    // 策略 B: 如果 History 没有，去 Root 找 (可能归档还没跑，或者文件刚生成)
+    if (fs.existsSync(rootPath)) {
+        return rootPath;
+    }
+
+    // 策略 C: 都不存在（需要新建），且是非今天 -> 默认创建在 History
+    // 确保 History 文件夹存在
+    if (!fs.existsSync(historyDir)) {
+        try { fs.mkdirSync(historyDir, { recursive: true }); } catch(e){}
+    }
+    return historyPath;
+}
 
 // --- IPC 处理程序 (API) ---
 
@@ -169,19 +248,15 @@ ipcMain.on('minimize-window', (event) => {
     if(win) win.minimize();
 });
 
-function getTodayFilePath() {
-    const dateStr = new Date().toISOString().split('T')[0];
-    return path.join(appConfig.outputDirectory, `${dateStr}.md`);
-}
-
-// [新增] 文件监听逻辑
 function setupFileWatcher() {
     if (fileWatcher) {
         fileWatcher.close();
         fileWatcher = null;
     }
     
-    const filePath = getTodayFilePath();
+    // 监听只针对“今天”的文件 (Root 下)
+    // 历史文件一般不会变动，无需实时监听
+    const filePath = getLogFilePath(); 
     
     // 确保文件存在再监听，否则fs.watch会报错
     if (!fs.existsSync(filePath)) return;
@@ -213,7 +288,7 @@ function setupFileWatcher() {
 }
 
 ipcMain.handle('read-log', async () => {
-    const filePath = getTodayFilePath();
+    const filePath = getLogFilePath(); // 默认读今日
     if (!fs.existsSync(filePath)) {
         const template = `# ${new Date().toISOString().split('T')[0]} 每日总结与明日计划\n\n## 📝 今日事项\n\n- [ ] \n\n## 📊 时间日志\n\n\n## ✍️ 随手记\n\n- \n\n## 🚀 明日计划\n\n- \n`;
         try {
@@ -231,15 +306,17 @@ ipcMain.handle('read-log', async () => {
     return fs.readFileSync(filePath, 'utf-8');
 });
 
-ipcMain.handle('append-time-log', async (event, logLine) => {
-    const filePath = getTodayFilePath();
+// [修改] 支持写入指定日期文件
+ipcMain.handle('append-time-log', async (event, logLine, targetDateStr = null) => {
+    const filePath = getLogFilePath(targetDateStr);
     let content = "";
     
     try {
         if (fs.existsSync(filePath)) {
             content = fs.readFileSync(filePath, 'utf-8');
         } else {
-            content = `# ${new Date().toISOString().split('T')[0]} 每日总结与明日计划\n\n## 📝 今日事项\n\n## 📊 时间日志\n\n## ✍️ 随手记\n\n## 🚀 明日计划\n`;
+            const titleDate = targetDateStr || new Date().toISOString().split('T')[0];
+            content = `# ${titleDate} 每日总结与明日计划\n\n## 📝 今日事项\n\n## 📊 时间日志\n\n## ✍️ 随手记\n\n## 🚀 明日计划\n`;
         }
     
         const header = "## 📊 时间日志";
@@ -256,6 +333,12 @@ ipcMain.handle('append-time-log', async (event, logLine) => {
         // [新增] 标记为内部保存
         isInternalSave = true;
         fs.writeFileSync(filePath, newContent, 'utf-8');
+        
+        // 只有在写今日文件时才需要重置监听
+        if (!targetDateStr || targetDateStr === new Date().toISOString().split('T')[0]) {
+             if (!fileWatcher) setupFileWatcher();
+        }
+        
         return true;
     } catch (e) {
         console.error("Append log error:", e);
@@ -264,10 +347,14 @@ ipcMain.handle('append-time-log', async (event, logLine) => {
     }
 });
 
-// [新增] 更新日志行 (用于开始任务时写入，结束任务时修改)
-ipcMain.handle('update-log-entry', async (event, startTimeStr, newLogLine) => {
-    const filePath = getTodayFilePath();
-    if (!fs.existsSync(filePath)) return false;
+// [修改] 支持在指定日期文件中更新日志
+ipcMain.handle('update-log-entry', async (event, startTimeStr, newLogLine, targetDateStr = null) => {
+    const filePath = getLogFilePath(targetDateStr);
+    
+    if (!fs.existsSync(filePath)) {
+        // 如果文件都没了，肯定没法更新
+        return false;
+    }
 
     try {
         const content = fs.readFileSync(filePath, 'utf-8');
@@ -292,9 +379,8 @@ ipcMain.handle('update-log-entry', async (event, startTimeStr, newLogLine) => {
             fs.writeFileSync(filePath, newContent, 'utf-8');
             return true;
         } else {
-            // 如果没找到（可能是文件被手动修改了），尝试作为新行追加
-            // 这里为了稳健，如果是在结束任务时没找到行，可以回退到 append
-            return await ipcMain.invoke('append-time-log', newLogLine); // 内部递归调用有点风险，但逻辑是通的
+            // 没找到行，尝试追加
+            return await ipcMain.invoke('append-time-log', newLogLine, targetDateStr);
         }
     } catch (e) {
         console.error("Update log entry error:", e);
@@ -304,7 +390,7 @@ ipcMain.handle('update-log-entry', async (event, startTimeStr, newLogLine) => {
 });
 
 ipcMain.handle('save-full-log', async (event, newContent) => {
-    const filePath = getTodayFilePath();
+    const filePath = getLogFilePath(); // 全量保存只针对今日
     try {
         // [新增] 标记为内部保存，防止触发 watch 回调导致UI刷新
         isInternalSave = true;
