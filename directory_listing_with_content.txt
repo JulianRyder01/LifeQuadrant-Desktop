@@ -7,33 +7,158 @@
 │   │ electron_mirror=https://npmmirror.com/mirrors/electron/
 │   │ electron_builder_binaries_mirror=https://npmmirror.com/mirrors/electron-builder-binaries/
 │   └─ [文件内容结束] ──────────
-├── DailyLog
-│   └── 2025-12-14.md
-│       ┌─ [文件内容开始] ──────────
-│       │ # 2025-12-14 每日总结与明日计划
-│       │ 
-│       │ ## 📝 今日事项
-│       │ 
-│       │ - [ ] 好好休息，抄写《止学》、看书静心。
-│       │ - [ ] 安静读两篇文献吧。
-│       │ - [ ] 下午复习数据结构
-│       │ - [ ] 洗脚按摩
-│       │ - [ ] 晚上找zyx吃个饭
-│       │ - [ ] 完成两大科作业、物理实验报告、数电报告（信号与系统作业要交到微柱脚）。
-│       │ 
-│       │ ## 📊 时间日志
-│       │ - [11:04:57 - 11:05:33] [36s] [生产/创作] | 
-│       │ - [11:05:33 - 11:05:43] [10s] [恢复/独思] | 
-│       │ - [11:05:43 - 11:05:44] [1s] [生产/工作] | 
-│       │ 
-│       │ ## ✍️ 随手记
-│       │ 
-│       │ - 
-│       │ 
-│       │ ## 🚀 明日计划
-│       │ 
-│       │ - 
-│       └─ [文件内容结束] ──────────
+├── README.md
+│   ┌─ [文件内容开始] ──────────
+│   │ # 其实，人生可以被分为四个象限
+│   │ 
+│   │ **LifeQuadrant**，以最小的心理启动成本，记录自己的生活。
+│   │ 
+│   │ ### **LifeQuadrant 的终极目标，不是让你变成一台永不停歇的机器，而是让你找回对生活的掌控感，把时间花在真正值得的事情上。**
+│   │ 
+│   │ ![alt text](image.png)
+│   │ 
+│   │ 我们将时间管理从单纯的“流水账”升级为对 **“能量流向”** 的观测。通过将生活中的所有活动映射到四个象限，你可以清晰地看到自己是正在“输出价值”、“补充能量”、“维持生存”还是“被动消耗”。
+│   │ 
+│   │ ## 🧩 四大象限详解
+│   │ 
+│   │ 将所有的人类活动归纳为四类，它们分别代表了能量的不同流向状态：
+│   │ 
+│   │ ### 🔴 I. 生产 (Production) —— 高能量输出 / 价值创造
+│   │ > **“这是你人生的主线剧情。”**
+│   │ 
+│   │ 这是你主动向世界输出价值、提升自我、构建未来的时间。在这个象限里，你的大脑处于高负荷运转状态，能量正在剧烈燃烧，转化为具体的成果。
+│   │ 
+│   │ *   **💼 工作 (Job):** 职业生涯的核心产出，交付结果。
+│   │ *   **📚 学习 (Study):** 输入新知，构建思维模型，提升技能树。
+│   │ *   **🎨 创作 (Create):** 写作、代码、设计、视频，创造不存在之物。
+│   │ *   **🧭 规划 (Plan):** 复盘过去，展望未来，校准方向的元认知活动。
+│   │ 
+│   │ ### 🟢 II. 恢复 (Recovery) —— 能量回充 / 主动休息
+│   │ > **“休息不是为了走更长的路，休息本身就是生活的一部分。”**
+│   │ 
+│   │ 很多人误以为“睡觉”是唯一的休息，其实不然。真正的恢复是**主动的**，它能让你的多巴胺和内啡Mw正常分泌，让精神重获饱满。如果没有这个象限，生产象限将不可持续。
+│   │ 
+│   │ *   **🏃 运动 (Gym):** 激活身体，通过物理消耗来换取精神的活跃。
+│   │ *   **🎮 娱乐 (Fun):** 纯粹的快乐，高质量的游戏、电影或爱好。
+│   │ *   **💬 社交 (Chat):** 与人深度链接，情感能量的交换与抚慰。
+│   │ *   **🧘 独思 (Zen):** 冥想、发呆、独处，大脑的碎片整理时间。
+│   │ 
+│   │ ### 🔵 III. 维护 (Maintenance) —— 生存基线 / 必要开销
+│   │ > **“这是维持肉身机器运转的底座。”**
+│   │ 
+│   │ 这是作为生物体必须支付的“生存税”。这些活动通常是中性的、规律的。虽然它们不直接产生价值，但由于它是生产和恢复的基础，因此必须保证其质量（如睡眠质量）。
+│   │ 
+│   │ *   **🌙 睡眠 (Sleep):** 生物系统的重启与修复。
+│   │ *   **🍔 饮食 (Eat):** 摄入能量。
+│   │ *   **🚿 洗漱 (Wash):** 保持清洁与卫生。
+│   │ *   **💊 养身 (Care):** 医疗、护肤、理疗等身体维护。
+│   │ 
+│   │ ### 🔘 IV. 消耗 (Consumption) —— 能量流失 / 系统摩擦
+│   │ > **“不得不做的烂事，或者无意识的时间黑洞。”**
+│   │ 
+│   │ 这是我们最想压缩，但又无法完全避免的象限。它们通常伴随着焦虑、无聊或麻木。记录它们的目的是为了**觉察**，从而在未来通过外包、批量处理或戒断来减少其占比。
+│   │ 
+│   │ *   **🚌 通勤 (Bus):** 位移的时间成本，通常伴随疲惫。
+│   │ *   **🧹 家务 (Home):** 重复性的体力劳动（除非你乐在其中，否则属于消耗）。
+│   │ *   **🧾 琐事 (Admin):** 报税、缴费、排队等行政性杂事。
+│   │ *   **🧟 沉溺 (Lost):** 无意识地刷短视频、信息流，醒来后感到空虚的时间黑洞。
+│   │ 
+│   │ ---
+│   │ 
+│   │ ## 📊 象限分布图谱
+│   │ 
+│   │ 下图展示了各活动在“能量-价值”坐标系中的大概位置：
+│   │ 
+│   │ ```mermaid
+│   │ quadrantChart
+│   │    title LifeQuadrant 能量分布图谱
+│   │    x-axis Low Energy --> High Energy
+│   │    y-axis Low Value --> High Value
+│   │    quadrant-1 "生产 (高能/高价)"
+│   │    quadrant-2 "消耗 (低能/低价)"
+│   │    quadrant-3 "维护 (稳态)"
+│   │    quadrant-4 "恢复 (回充)"
+│   │    
+│   │    "通勤": [0.10, 0.70]
+│   │    "家务": [0.25, 0.70]
+│   │    "琐事": [0.10, 0.60]
+│   │    "沉溺": [0.30, 0.55]
+│   │    
+│   │    "工作": [0.70, 0.90]
+│   │    "学习": [0.90, 0.90]
+│   │    "创作": [0.70, 0.70]
+│   │    "规划": [0.90, 0.70]
+│   │    
+│   │    "睡眠": [0.15, 0.25]
+│   │    "饮食": [0.35, 0.25]
+│   │    "洗漱": [0.15, 0.10]
+│   │    "养身": [0.35, 0.10]
+│   │ 
+│   │    "运动": [0.65, 0.35]
+│   │    "娱乐": [0.85, 0.35]
+│   │    "社交": [0.65, 0.15]
+│   │    "独思": [0.85, 0.15]
+│   │ ```
+│   │ 
+│   │ *(注：Mermaid 图表仅为示意，软件实际操作中通过右上角圆盘快速选择)*
+│   │ 
+│   │ ---
+│   │ 
+│   │ ## 📖 如何阅读你的记录
+│   │ 
+│   │ LifeQuadrant 会自动生成 Markdown 格式的日报（位于 `Documents/DailyLog` 目录下），你可以直接用 Obsidian、Typora 或 VS Code 打开。
+│   │ 
+│   │ ### 1. 颜色与 Emoji 编码
+│   │ 软件通过直观的符号帮助你一眼识别当日状态：
+│   │ *   🔴 **红色系**：代表你今天很努力（生产）。
+│   │ *   🟢 **绿色系**：代表你今天很开心（恢复）。
+│   │ *   🔵 **蓝色系**：代表你今天很规律（维护）。
+│   │ *   🔘 **灰色系**：代表今天被浪费的时间（消耗）。
+│   │ 
+│   │ ### 2. 只有“生产”才是好的一天吗？
+│   │ **绝对不是。**
+│   │ *   **全红的一天 (All Red)** = 濒临崩溃。如果长期缺乏绿色（恢复），由于边际效应递减，你的生产效率会暴跌。
+│   │ *   **全灰的一天 (All Gray)** = 熵增混乱。这一天你可能感觉什么都没做，但特别累。这是最需要警惕的状态。
+│   │ *   **理想的一天** = 大块的红色（深度工作） + 穿插的绿色（高效休息） + 稳定的蓝色（规律作息） + 极少的灰色。
+│   │ 
+│   │ ### 3. 数据不仅仅是记录
+│   │ 文件包含 `YAML Front Matter` 元数据，这意味着你可以：
+│   │ *   使用脚本统计一个月的“生产率”。
+│   │ *   喂给 AI (ChatGPT/Claude)，让它分析你的时间利用模式，并给出优化建议。
+│   │ *   生成周报或月度热力图。
+│   │ 
+│   │ ---
+│   │ 
+│   │ 
+│   │ ```mermaid
+│   │ quadrantChart
+│   │    title LifeQuadrant
+│   │    quadrant-1 "生产"
+│   │    quadrant-2 "消耗"
+│   │    quadrant-3 "维护"
+│   │    quadrant-4 "恢复"
+│   │    "通勤": [0.15, 0.85]
+│   │    "家务": [0.35, 0.85]
+│   │    "琐事": [0.15, 0.65]
+│   │    "沉溺": [0.35, 0.65]
+│   │    
+│   │    "工作": [0.65, 0.85]
+│   │    "学习": [0.85, 0.85]
+│   │    "创作": [0.65, 0.65]
+│   │    "规划": [0.85, 0.65]
+│   │    
+│   │    "睡眠": [0.15, 0.35]
+│   │    "饮食": [0.35, 0.35]
+│   │    "洗漱": [0.15, 0.15]
+│   │    "养身": [0.35, 0.15]
+│   │ 
+│   │    "运动": [0.65, 0.35]
+│   │    "娱乐": [0.85, 0.35]
+│   │    "社交": [0.65, 0.15]
+│   │    "独思": [0.85, 0.15]
+│   │ 
+│   │ ```
+│   └─ [文件内容结束] ──────────
 ├── config.json
 │   ┌─ [文件内容开始] ──────────
 │   │ {
@@ -120,7 +245,7 @@
 │   │     
 │   │     # 要忽略的文件和文件夹列表
 │   │     # 我们把输出文件本身也加进去，防止脚本运行时读取上一次生成的结果
-│   │     ignore_items = ['__pycache__', '.gitignore', '.git', output_filename, 'node_modules', "package-lock.json"]
+│   │     ignore_items = ["image.png",'__pycache__', '.gitignore', '.git', output_filename, 'node_modules', "package-lock.json",'DailyLog']
 │   │     
 │   │     abs_start_directory = os.path.abspath(start_directory)
 │   │     
@@ -723,6 +848,16 @@
 │   │     const PADDING_V = 40; 
 │   │     const CAPSULE_HEIGHT = 80; 
 │   │ 
+│   │     // --- [修改] 定义标准 Header 结构，确保解析与写入一致 ---
+│   │     const HEADERS = {
+│   │         today: '## 📝 今日事项',
+│   │         log:   '## 📊 时间日志',
+│   │         notes: '## ✍️ 随手记',
+│   │         plan:  '## 🚀 明日计划'
+│   │     };
+│   │     // 放入数组方便遍历
+│   │     const ALL_HEADERS_LIST = Object.values(HEADERS);
+│   │ 
 │   │     // --- 状态 ---
 │   │     let state = {
 │   │         currentTask: null, 
@@ -906,38 +1041,40 @@
 │   │         updateWindowSize();
 │   │     }
 │   │ 
-│   │     // --- 读取、解析、渲染 ---
+│   │     // --- [修改] 读取、解析、渲染 (鲁棒性升级版) ---
 │   │ 
-│   │     function parseAndRenderAll(content) {
-│   │         const headers = {
-│   │             today: '## 📝 今日事项',
-│   │             log:   '## 📊 时间日志',
-│   │             notes: '## ✍️ 随手记',
-│   │             plan:  '## 🚀 明日计划'
-│   │         };
+│   │     // 辅助函数：根据 Header 获取 Section 内容（无视位置顺序）
+│   │     function extractSectionContent(fullText, sectionHeader) {
+│   │         const startIdx = fullText.indexOf(sectionHeader);
+│   │         if (startIdx === -1) return ''; 
 │   │ 
-│   │         function extractSection(fullText, startHeader, nextHeaders) {
-│   │             const startIndex = fullText.indexOf(startHeader);
-│   │             if (startIndex === -1) return '';
+│   │         // 内容从标题后开始
+│   │         const contentStart = startIdx + sectionHeader.length;
 │   │ 
-│   │             const contentStart = startIndex + startHeader.length;
+│   │         // 寻找下一个最近的标题（无论是哪一个标题）作为结束点
+│   │         let nearestEndIndex = fullText.length;
 │   │ 
-│   │             let minEndIndex = fullText.length;
-│   │             nextHeaders.forEach(h => {
-│   │                 const idx = fullText.indexOf(h, contentStart);
-│   │                 if (idx !== -1 && idx < minEndIndex) {
-│   │                     minEndIndex = idx;
+│   │         ALL_HEADERS_LIST.forEach(header => {
+│   │             if (header === sectionHeader) return; // 忽略自己
+│   │             const idx = fullText.indexOf(header, contentStart);
+│   │             // 必须在当前内容之后，且比当前发现的最近结束点更近
+│   │             if (idx !== -1 && idx < nearestEndIndex) {
+│   │                 nearestEndIndex = idx;
 │   │                 }
 │   │             });
 │   │ 
-│   │             return fullText.substring(contentStart, minEndIndex).trim();
+│   │         // 截取并去除首尾空白
+│   │         return fullText.substring(contentStart, nearestEndIndex).trim();
 │   │         }
 │   │ 
-│   │         const todayText = extractSection(content, headers.today, [headers.log, headers.notes, headers.plan]);
-│   │         const logText   = extractSection(content, headers.log,   [headers.notes, headers.plan]); 
-│   │         const notesText = extractSection(content, headers.notes, [headers.plan]);
-│   │         const planText  = extractSection(content, headers.plan,  []); 
+│   │     function parseAndRenderAll(content) {
+│   │         // 使用新的鲁棒提取器
+│   │         const todayText = extractSectionContent(content, HEADERS.today);
+│   │         const logText   = extractSectionContent(content, HEADERS.log);
+│   │         const notesText = extractSectionContent(content, HEADERS.notes);
+│   │         const planText  = extractSectionContent(content, HEADERS.plan);
 │   │ 
+│   │         // 渲染 UI
 │   │         renderList('todo-list-container', todayText, true);
 │   │         renderTimeline('timeline-view', logText);
 │   │         renderList('notes-list-container', notesText, false);
@@ -1250,31 +1387,27 @@
 │   │ 
 │   │     async function saveAllData() {
 │   │         
+│   │         // 1. 获取当前 UI 中的列表数据
 │   │         const todoStr = getListContent('todo-list-container', true).join('\n');
 │   │         const notesStr = getListContent('notes-list-container', false).join('\n');
 │   │         const planStr = getListContent('plan-list-container', false).join('\n');
 │   │ 
+│   │         // 2. 提取标题（保持原标题不变）
 │   │         const h1Match = state.fileContent.match(/^# .*/m);
 │   │         const title = h1Match ? h1Match[0] : `# ${new Date().toISOString().split('T')[0]} 每日总结与明日计划`;
 │   │         
-│   │         const headers = { log: '## 📊 时间日志', notes: '## ✍️ 随手记' };
-│   │         let timelineContent = '## 📊 时间日志';
+│   │         // 3. [核心修改] 无论日志在原文件中哪里，用同样的鲁棒提取器拿出来
+│   │         //    注意：日志部分不通过 UI 编辑，所以必须从 raw file 中无损提取
+│   │         const existingLogContent = extractSectionContent(state.fileContent, HEADERS.log);
 │   │         
-│   │         const startIdx = state.fileContent.indexOf(headers.log);
-│   │         if (startIdx !== -1) {
-│   │             let endIdx = state.fileContent.indexOf(headers.notes);
-│   │             if (endIdx === -1) endIdx = state.fileContent.indexOf('## 🚀 明日计划');
-│   │             if (endIdx === -1) endIdx = state.fileContent.length;
-│   │             
-│   │             timelineContent = state.fileContent.substring(startIdx, endIdx).trim();
-│   │         }
-│   │ 
+│   │         // 4. 按标准顺序重组文件
+│   │         //    这能保证文件在经过多次编辑后结构依然清晰，同时也修复了可能的乱序问题
 │   │         const newContentParts = [
 │   │             title.trim(),
-│   │             `## 📝 今日事项\n\n${todoStr || ''}`.trim(),
-│   │             timelineContent,
-│   │             `## ✍️ 随手记\n\n${notesStr || '- '}`.trim(), 
-│   │             `## 🚀 明日计划\n\n${planStr || '- '}`.trim() 
+│   │             `${HEADERS.today}\n\n${todoStr || ''}`.trim(),
+│   │             `${HEADERS.notes}\n\n${notesStr || '- '}`.trim(), 
+│   │             `${HEADERS.plan}\n\n${planStr || '- '}`.trim(),
+│   │             `${HEADERS.log}\n\n${existingLogContent}`.trim() // 保持原日志内容
 │   │         ];
 │   │         
 │   │         const newContent = newContentParts.join('\n\n') + '\n';
@@ -1282,6 +1415,7 @@
 │   │         state.fileContent = newContent;
 │   │         await window.api.saveFullLog(state.fileContent);
 │   │         
+│   │         // 简单的防抖刷新，防止UI跳动
 │   │         if (state.isDashboardOpen) setTimeout(updateWindowSize, 100);
 │   │     }
 │   │ 
@@ -1879,7 +2013,43 @@
 │   │     onFileChanged: (callback) => ipcRenderer.on('file-changed', (_event, content) => callback(content))
 │   │ });
 │   └─ [文件内容结束] ──────────
+├── start_lifequadrant.bat
+│   ┌─ [文件内容开始] ──────────
+│   │ @echo off
+│   │ REM 检测是否已经带参数运行，如果没有，则以最小化模式重新启动自己
+│   │ if "%1" == "min" goto :run
+│   │ start "" /min cmd /c "%~dpnx0" min
+│   │ exit
+│   │ 
+│   │ :run
+│   │ REM 
+│   │ REM 确保 Node.js 和 npm 已安装，并且在项目目录下运行过 npm install
+│   │ REM 
+│   │ 
+│   │ REM 切换到批处理文件所在的目录，确保 npm start 在项目根目录运行
+│   │ cd /d "%~dp0"
+│   │ 
+│   │ echo ------------------------------------------
+│   │ echo 正在启动 LifeQuadrant Electron 应用...
+│   │ echo ------------------------------------------
+│   │ 
+│   │ REM 执行 package.json 中的 start 脚本
+│   │ npm start
+│   │ 
+│   │ REM 检查上一个命令的返回码。如果非零，则表示启动失败。
+│   │ if %errorlevel% neq 0 (
+│   │     echo.
+│   │     echo =================================================================
+│   │     echo 启动失败！请检查以下事项：
+│   │     echo 1. 确保您已安装 Node.js 和 npm。
+│   │     echo 2. 确保您已在当前目录运行过一次 "npm install" 来安装依赖。
+│   │     echo 3. 查看上方错误信息以获取更多详情。
+│   │     echo =================================================================
+│   │ )
+│   │ 
+│   │ pause
+│   └─ [文件内容结束] ──────────
 └── window-state.json
     ┌─ [文件内容开始] ──────────
-    │ {"x":809,"y":48,"width":420,"height":1003}
+    │ {"x":3195,"y":88,"width":421,"height":1006}
     └─ [文件内容结束] ──────────

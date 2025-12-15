@@ -76,7 +76,7 @@ def main():
     
     # 要忽略的文件和文件夹列表
     # 我们把输出文件本身也加进去，防止脚本运行时读取上一次生成的结果
-    ignore_items = ['__pycache__', '.gitignore', '.git', output_filename, 'node_modules', "package-lock.json"]
+    ignore_items = ["image.png",'__pycache__', '.gitignore', '.git', output_filename, 'node_modules', "package-lock.json",'DailyLog']
     
     abs_start_directory = os.path.abspath(start_directory)
     

@@ -569,6 +569,16 @@
     const PADDING_V = 40; 
     const CAPSULE_HEIGHT = 80; 
 
+    // --- [修改] 定义标准 Header 结构，确保解析与写入一致 ---
+    const HEADERS = {
+        today: '## 📝 今日事项',
+        log:   '## 📊 时间日志',
+        notes: '## ✍️ 随手记',
+        plan:  '## 🚀 明日计划'
+    };
+    // 放入数组方便遍历
+    const ALL_HEADERS_LIST = Object.values(HEADERS);
+
     // --- 状态 ---
     let state = {
         currentTask: null, 
@@ -752,38 +762,40 @@
         updateWindowSize();
     }
 
-    // --- 读取、解析、渲染 ---
+    // --- [修改] 读取、解析、渲染 (鲁棒性升级版) ---
 
-    function parseAndRenderAll(content) {
-        const headers = {
-            today: '## 📝 今日事项',
-            log:   '## 📊 时间日志',
-            notes: '## ✍️ 随手记',
-            plan:  '## 🚀 明日计划'
-        };
+    // 辅助函数：根据 Header 获取 Section 内容（无视位置顺序）
+    function extractSectionContent(fullText, sectionHeader) {
+        const startIdx = fullText.indexOf(sectionHeader);
+        if (startIdx === -1) return ''; 
 
-        function extractSection(fullText, startHeader, nextHeaders) {
-            const startIndex = fullText.indexOf(startHeader);
-            if (startIndex === -1) return '';
+        // 内容从标题后开始
+        const contentStart = startIdx + sectionHeader.length;
 
-            const contentStart = startIndex + startHeader.length;
+        // 寻找下一个最近的标题（无论是哪一个标题）作为结束点
+        let nearestEndIndex = fullText.length;
 
-            let minEndIndex = fullText.length;
-            nextHeaders.forEach(h => {
-                const idx = fullText.indexOf(h, contentStart);
-                if (idx !== -1 && idx < minEndIndex) {
-                    minEndIndex = idx;
+        ALL_HEADERS_LIST.forEach(header => {
+            if (header === sectionHeader) return; // 忽略自己
+            const idx = fullText.indexOf(header, contentStart);
+            // 必须在当前内容之后，且比当前发现的最近结束点更近
+            if (idx !== -1 && idx < nearestEndIndex) {
+                nearestEndIndex = idx;
                 }
             });
 
-            return fullText.substring(contentStart, minEndIndex).trim();
+        // 截取并去除首尾空白
+        return fullText.substring(contentStart, nearestEndIndex).trim();
         }
 
-        const todayText = extractSection(content, headers.today, [headers.log, headers.notes, headers.plan]);
-        const logText   = extractSection(content, headers.log,   [headers.notes, headers.plan]); 
-        const notesText = extractSection(content, headers.notes, [headers.plan]);
-        const planText  = extractSection(content, headers.plan,  []); 
+    function parseAndRenderAll(content) {
+        // 使用新的鲁棒提取器
+        const todayText = extractSectionContent(content, HEADERS.today);
+        const logText   = extractSectionContent(content, HEADERS.log);
+        const notesText = extractSectionContent(content, HEADERS.notes);
+        const planText  = extractSectionContent(content, HEADERS.plan);
 
+        // 渲染 UI
         renderList('todo-list-container', todayText, true);
         renderTimeline('timeline-view', logText);
         renderList('notes-list-container', notesText, false);
@@ -1096,31 +1108,27 @@
 
     async function saveAllData() {
         
+        // 1. 获取当前 UI 中的列表数据
         const todoStr = getListContent('todo-list-container', true).join('\n');
         const notesStr = getListContent('notes-list-container', false).join('\n');
         const planStr = getListContent('plan-list-container', false).join('\n');
 
+        // 2. 提取标题（保持原标题不变）
         const h1Match = state.fileContent.match(/^# .*/m);
         const title = h1Match ? h1Match[0] : `# ${new Date().toISOString().split('T')[0]} 每日总结与明日计划`;
         
-        const headers = { log: '## 📊 时间日志', notes: '## ✍️ 随手记' };
-        let timelineContent = '## 📊 时间日志';
+        // 3. [核心修改] 无论日志在原文件中哪里，用同样的鲁棒提取器拿出来
+        //    注意：日志部分不通过 UI 编辑，所以必须从 raw file 中无损提取
+        const existingLogContent = extractSectionContent(state.fileContent, HEADERS.log);
         
-        const startIdx = state.fileContent.indexOf(headers.log);
-        if (startIdx !== -1) {
-            let endIdx = state.fileContent.indexOf(headers.notes);
-            if (endIdx === -1) endIdx = state.fileContent.indexOf('## 🚀 明日计划');
-            if (endIdx === -1) endIdx = state.fileContent.length;
-            
-            timelineContent = state.fileContent.substring(startIdx, endIdx).trim();
-        }
-
+        // 4. 按标准顺序重组文件
+        //    这能保证文件在经过多次编辑后结构依然清晰，同时也修复了可能的乱序问题
         const newContentParts = [
             title.trim(),
-            `## 📝 今日事项\n\n${todoStr || ''}`.trim(),
-            timelineContent,
-            `## ✍️ 随手记\n\n${notesStr || '- '}`.trim(), 
-            `## 🚀 明日计划\n\n${planStr || '- '}`.trim() 
+            `${HEADERS.today}\n\n${todoStr || ''}`.trim(),
+            `${HEADERS.notes}\n\n${notesStr || '- '}`.trim(), 
+            `${HEADERS.plan}\n\n${planStr || '- '}`.trim(),
+            `${HEADERS.log}\n\n${existingLogContent}`.trim() // 保持原日志内容
         ];
         
         const newContent = newContentParts.join('\n\n') + '\n';
@@ -1128,6 +1136,7 @@
         state.fileContent = newContent;
         await window.api.saveFullLog(state.fileContent);
         
+        // 简单的防抖刷新，防止UI跳动
         if (state.isDashboardOpen) setTimeout(updateWindowSize, 100);
     }
 

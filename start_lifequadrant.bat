@@ -1,5 +1,10 @@
 @echo off
+REM 检测是否已经带参数运行，如果没有，则以最小化模式重新启动自己
+if "%1" == "min" goto :run
+start "" /min cmd /c "%~dpnx0" min
+exit
 
+:run
 REM 
 REM 确保 Node.js 和 npm 已安装，并且在项目目录下运行过 npm install
 REM 
